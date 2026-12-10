@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Pulse of the Sky — Радар Запорожье</title>
+  <title>Пульс неба Запоріжжя — Радар</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
@@ -12,7 +12,6 @@
     body, html { width: 100%; height: 100%; background: #0b0f17; color: #e2e8f0; overflow: hidden; }
     #map { width: 100%; height: 100%; z-index: 1; background: #0b0f17; }
 
-    /* Верхняя панель статуса */
     .top-bar {
       position: fixed; top: 10px; left: 10px; right: 10px; z-index: 1000;
       display: flex; justify-content: space-between; align-items: center;
@@ -30,7 +29,6 @@
     }
     .icon-btn.active { background: #ef4444; border-color: #f87171; }
 
-    /* Нижняя шторка мониторинга */
     .bottom-sheet {
       position: fixed; bottom: 0; left: 0; right: 0; z-index: 1000;
       background: rgba(15, 23, 42, 0.94); backdrop-filter: blur(14px);
@@ -64,7 +62,6 @@
     .feed-item.uav { border-left-color: #f97316; }
     .feed-meta { font-size: 10px; color: #94a3b8; margin-bottom: 2px; display: flex; justify-content: space-between; }
 
-    /* Карточка выбранной цели */
     .target-card {
       position: fixed; top: 62px; left: 10px; right: 10px; z-index: 1000;
       background: rgba(15, 23, 42, 0.94); border: 1px solid rgba(239, 68, 68, 0.45);
@@ -108,7 +105,7 @@
 
   <div class="bottom-sheet">
     <div class="sheet-header">
-      <span>📡 Канал мониторинга (Очі Всюди / Гнила черешня)</span>
+      <span id="streamStatus">📡 Канал мониторинга • Подключение...</span>
       <span id="activeCount">Целей: 0</span>
     </div>
 
@@ -127,18 +124,19 @@
     <div class="feed" id="feedList">
       <div class="feed-item">
         <div class="feed-meta"><span>СИСТЕМА</span><span>ОНЛАЙН</span></div>
-        Радар Запорожской области активен. Введите сводку или выберите шаблон.
+        Радар Запорожской области активен. Ожидание сводок из Telegram-каналов.
       </div>
     </div>
   </div>
 
   <script>
+    const FIREBASE_URL = "https://pulse-of-the-sky-zaporizhzhia-default-rtdb.europe-west1.firebasedatabase.app";
+
     if (window.Telegram && window.Telegram.WebApp) {
       window.Telegram.WebApp.ready();
       window.Telegram.WebApp.expand();
     }
 
-    // Границы Запорожской области
     const zpBounds = L.latLngBounds([46.45, 34.15], [48.15, 37.30]);
 
     const map = L.map('map', {
@@ -151,7 +149,6 @@
       zoomControl: false
     });
 
-    // Спутниковая подложка Esri World Imagery + подписи
     L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
       maxZoom: 18
     }).addTo(map);
@@ -161,7 +158,6 @@
       maxZoom: 18
     }).addTo(map);
 
-    // База координат Запорожья и области
     const LOCATIONS = {
       'завод': [47.8865, 35.1480], 'заводы': [47.8865, 35.1480], 'заводской': [47.8865, 35.1480], 'кічкас': [47.8865, 35.1480], 'кичкас': [47.8865, 35.1480],
       'центр': [47.8388, 35.1396], 'вознесенов': [47.8440, 35.1320], 'александров': [47.8180, 35.1750],
@@ -170,21 +166,26 @@
       'бородин': [47.8780, 35.0750], 'осипок': [47.8680, 35.0550],
       'шевчик': [47.8450, 35.2350], 'шевченков': [47.8450, 35.2350],
       'хортица': [47.8260, 35.0880], 'гэс': [47.8690, 35.0860],
-      'вольнянск': [47.9440, 35.4320], 'орехов': [47.5670, 35.7860], 'гуляйполе': [47.6610, 36.2690],
-      'васильевка': [47.4360, 35.2760], 'энергодар': [47.4980, 34.6560], 'токмак': [47.2510, 35.7060],
-      'мелитополь': [46.8480, 35.3650], 'бердянск': [46.7550, 36.7880], 'пологи': [47.4750, 36.2550],
-      'запорожье': [47.8388, 35.1396]
+      'вольнянск': [47.9440, 35.4320], 'вільнянськ': [47.9440, 35.4320],
+      'орехов': [47.5670, 35.7860], 'оріхів': [47.5670, 35.7860],
+      'гуляйполе': [47.6610, 36.2690],
+      'васильевка': [47.4360, 35.2760], 'василівка': [47.4360, 35.2760],
+      'энергодар': [47.4980, 34.6560], 'енергодар': [47.4980, 34.6560],
+      'токмак': [47.2510, 35.7060], 'мелитополь': [46.8480, 35.3650], 'бердянск': [46.7550, 36.7880], 'пологи': [47.4750, 36.2550],
+      'запорожье': [47.8388, 35.1396], 'запоріжжя': [47.8388, 35.1396]
     };
 
     const SPAWN_POINTS = [
-      [47.42, 35.30], // со стороны Васильевки
-      [47.52, 35.80], // со стороны Орехова / Токмака
-      [47.62, 36.25], // со стороны Полог / Гуляйполя
-      [47.48, 34.70]  // со стороны Энергодара
+      [47.42, 35.30],
+      [47.52, 35.80],
+      [47.62, 36.25],
+      [47.48, 34.70]
     ];
 
     let activeTargets = [];
     let soundEnabled = false;
+    let processedIds = new Set();
+    let initialLoadDone = false;
 
     function toggleSound() {
       soundEnabled = !soundEnabled;
@@ -231,7 +232,6 @@
           <path d="M32 10 L35 26 L60 30 L60 34 L35 33 L35 50 L42 55 L22 55 L29 50 L29 33 L4 34 L4 30 L29 26 Z" fill="#38bdf8" stroke="#0f172a" stroke-width="2"/>
         </svg>`;
       }
-      // БПЛА / Шахед (дельта-крыло)
       return `<div style="position:relative;width:40px;height:40px;display:flex;align-items:center;justify-content:center;">
         <div class="radar-ring" style="border-color:#f97316;"></div>
         <svg width="32" height="32" viewBox="0 0 64 64" style="transform:rotate(${angle}deg);filter:drop-shadow(0 0 6px #f97316);">
@@ -282,17 +282,17 @@
       playBeep();
     }
 
-    function parseAndLaunch(text) {
+    function parseAndLaunch(text, channelName = "ТГ-КАНАЛ") {
       const lower = text.toLowerCase();
       let type = 'uav';
       let label = 'БПЛА (Шахед)';
       let speed = 185;
 
-      if (lower.includes('реактив') || lower.includes('ракет') || lower.includes('кр ')) {
+      if (lower.includes('реактив') || lower.includes('ракет') || lower.includes('кр ') || lower.includes('крилат')) {
         type = 'reactive'; label = 'Реактивная цель'; speed = 780;
-      } else if (lower.includes('каб') || lower.includes('бомб')) {
+      } else if (lower.includes('каб') || lower.includes('бомб') || lower.includes('умпк')) {
         type = 'kab'; label = 'КАБ / УМПК'; speed = 550;
-      } else if (lower.includes('развед') || lower.includes('орлан') || lower.includes('зала')) {
+      } else if (lower.includes('розвід') || lower.includes('развед') || lower.includes('орлан') || lower.includes('зала')) {
         type = 'recon'; label = 'БПЛА-разведчик'; speed = 120;
       }
 
@@ -316,7 +316,7 @@
         setTimeout(() => spawnTarget(type, label, start, end, speed, destName), i * 900);
       }
 
-      addFeedItem(text, type, `${label} → ${destName}`);
+      addFeedItem(text, type, `${channelName} • ${label} → ${destName}`);
     }
 
     function addFeedItem(rawText, type, parsedSummary) {
@@ -332,12 +332,12 @@
       const input = document.getElementById('tgInput');
       const val = input.value.trim();
       if (!val) return;
-      parseAndLaunch(val);
+      parseAndLaunch(val, "РУЧНОЙ ВВОД");
       input.value = '';
     }
 
     function simulateMsg(text) {
-      parseAndLaunch(text);
+      parseAndLaunch(text, "ТЕСТ");
     }
 
     function clearTargets() {
@@ -361,7 +361,32 @@
       dot.classList.toggle('alert', activeTargets.length > 0);
     }
 
-    // Цикл анимации полета 60 FPS
+    async function pollFirebase() {
+      try {
+        const res = await fetch(`${FIREBASE_URL}/targets.json?orderBy="$key"&limitToLast=10`);
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const data = await res.json();
+        document.getElementById('streamStatus').textContent = '📡 Поток ТГ • Подключено';
+        if (!data) {
+          initialLoadDone = true;
+          return;
+        }
+        for (const [key, item] of Object.entries(data)) {
+          if (!processedIds.has(key)) {
+            processedIds.add(key);
+            if (initialLoadDone && item && item.text) {
+              parseAndLaunch(item.text, item.channel || 'ТГ-КАНАЛ');
+            }
+          }
+        }
+        initialLoadDone = true;
+      } catch (e) {
+        document.getElementById('streamStatus').textContent = '📡 Ошибка связи с базой';
+      }
+    }
+    setInterval(pollFirebase, 2500);
+    pollFirebase();
+
     let lastTime = performance.now();
     function animate(now) {
       const dt = now - lastTime;
