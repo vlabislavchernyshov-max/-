@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Очі Всюди | Пульс неба Запоріжжя</title>
+    <title>Пульс неба Запоріжжя — Радар</title>
 
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
@@ -11,29 +11,29 @@
 
     <style>
         :root {
-            --bg-panel: rgba(15, 11, 13, 0.88);
-            --bg-card: rgba(28, 19, 23, 0.90);
-            --border-red: rgba(239, 68, 68, 0.45);
-            --border-subtle: rgba(255, 255, 255, 0.12);
-            --accent-red: #ef4444;
-            --accent-yellow: #facc15;
-            --text-main: #f8fafc;
-            --text-muted: #94a3b8;
+            --bg-glass: rgba(11, 16, 26, 0.86);
+            --bg-row: rgba(20, 29, 46, 0.90);
+            --border-line: rgba(56, 189, 248, 0.28);
+            --accent-sky: #38bdf8;
+            --accent-amber: #f59e0b;
+            --accent-rose: #f43f5e;
+            --text-primary: #f1f5f9;
+            --text-secondary: #94a3b8;
         }
 
         * {
             box-sizing: border-box;
             margin: 0;
             padding: 0;
-            font-family: 'Inter', 'Segoe UI', Roboto, Arial, sans-serif;
+            font-family: 'Segoe UI', Inter, Roboto, Arial, sans-serif;
         }
 
         html, body {
             width: 100%;
             height: 100%;
-            background: #070608;
+            background: #060911;
             overflow: hidden;
-            color: var(--text-main);
+            color: var(--text-primary);
         }
 
         #map {
@@ -46,536 +46,425 @@
             display: none !important;
         }
 
-        /* Верхня центральна плашка: логотип, назва, час, лічильник цілей */
-        .top-hud {
+        /* Лівий верхній блок: назва радара, час і статус */
+        .top-left-hud {
             position: fixed;
-            top: 12px;
-            left: 50%;
-            transform: translateX(-50%);
+            top: 14px;
+            left: 14px;
             z-index: 1000;
             display: flex;
             align-items: center;
-            gap: 10px;
-            max-width: calc(100vw - 120px);
-            background: var(--bg-panel);
-            backdrop-filter: blur(14px);
-            border: 1px solid var(--border-red);
-            box-shadow: 0 10px 28px rgba(0, 0, 0, 0.65);
-            padding: 6px 14px;
-            border-radius: 999px;
+            gap: 12px;
+            background: var(--bg-glass);
+            backdrop-filter: blur(12px);
+            border: 1px solid var(--border-line);
+            border-radius: 14px;
+            padding: 8px 14px;
+            box-shadow: 0 10px 28px rgba(0, 0, 0, 0.6);
         }
 
-        .channel-logo {
-            width: 30px;
-            height: 30px;
-            border-radius: 50%;
-            background: radial-gradient(circle at 30% 25%, #7f1d1d, #18080c);
-            border: 1.5px solid #ef4444;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            flex-shrink: 0;
-        }
-
-        .brand-main {
-            font-size: clamp(12px, 1.8vw, 14px);
+        .radar-title {
+            font-size: 14px;
             font-weight: 800;
-            color: #ffffff;
-            white-space: nowrap;
-            overflow: hidden;
-            text-overflow: ellipsis;
+            letter-spacing: 0.3px;
+            color: #e0f2fe;
         }
 
-        .hud-sep {
+        .radar-sub {
+            font-size: 11px;
+            color: var(--text-secondary);
+        }
+
+        .hud-divider {
             width: 1px;
-            height: 20px;
-            background: rgba(255, 255, 255, 0.16);
-            flex-shrink: 0;
+            height: 24px;
+            background: rgba(148, 163, 184, 0.22);
         }
 
-        .hud-clock {
-            font-size: clamp(12px, 1.6vw, 13px);
+        .hud-time {
+            font-size: 13px;
             font-weight: 700;
-            color: #f1f5f9;
             font-variant-numeric: tabular-nums;
-            white-space: nowrap;
+            color: #f8fafc;
         }
 
-        .target-badge {
+        .hud-counter {
+            padding: 4px 10px;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: 800;
+            background: rgba(244, 63, 94, 0.2);
+            border: 1px solid rgba(251, 113, 133, 0.65);
+            color: #fecdd3;
+        }
+
+        .hud-counter.idle {
+            background: rgba(16, 185, 129, 0.14);
+            border-color: rgba(52, 211, 153, 0.55);
+            color: #a7f3d0;
+        }
+
+        /* Правий верхній блок кнопок */
+        .top-right-controls {
+            position: fixed;
+            top: 14px;
+            right: 14px;
+            z-index: 1003;
+            display: flex;
+            gap: 8px;
+        }
+
+        .icon-btn {
+            position: relative;
+            height: 38px;
+            padding: 0 12px;
+            border-radius: 12px;
+            background: var(--bg-glass);
+            backdrop-filter: blur(12px);
+            border: 1px solid var(--border-line);
+            color: var(--text-primary);
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
             display: inline-flex;
             align-items: center;
             gap: 6px;
-            padding: 4px 10px;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.55);
+        }
+
+        .icon-btn.active {
+            background: rgba(2, 132, 199, 0.35);
+            border-color: var(--accent-sky);
+            color: #e0f2fe;
+        }
+
+        .pill-num {
+            background: var(--accent-sky);
+            color: #060911;
             border-radius: 999px;
-            font-size: 11.5px;
-            font-weight: 800;
-            background: rgba(220, 38, 38, 0.25);
-            border: 1px solid rgba(248, 113, 113, 0.7);
-            color: #fecaca;
-            white-space: nowrap;
+            padding: 1px 6px;
+            font-size: 10.5px;
+            font-weight: 900;
         }
 
-        .target-badge.calm {
-            background: rgba(22, 163, 74, 0.16);
-            border-color: rgba(34, 197, 94, 0.6);
-            color: #86efac;
-        }
-
-        .status-led {
-            width: 7px;
-            height: 7px;
-            border-radius: 50%;
-            background: #ef4444;
-            box-shadow: 0 0 8px #ef4444;
-            flex-shrink: 0;
-        }
-
-        .target-badge.calm .status-led {
-            background: #22c55e;
-            box-shadow: none;
-        }
-
-        /* Права колонка: три полосочки, під ними — повідомлення і лінійка */
-        .right-dock {
+        /* Лівий нижній список активних цілей */
+        .targets-dock {
             position: fixed;
-            top: 12px;
-            right: 12px;
-            z-index: 1003;
-            display: flex;
-            flex-direction: column;
-            align-items: flex-end;
-            gap: 8px;
-        }
-
-        .dock-btn {
-            position: relative;
-            width: 40px;
-            height: 40px;
-            border-radius: 12px;
-            background: var(--bg-panel);
-            backdrop-filter: blur(14px);
-            border: 1px solid var(--border-red);
-            color: #f8fafc;
-            cursor: pointer;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.65);
-        }
-
-        .dock-btn.active {
-            background: rgba(185, 28, 28, 0.45);
-            border-color: #f87171;
-        }
-
-        .hamburger-lines {
-            display: flex;
-            flex-direction: column;
-            gap: 4px;
-        }
-
-        .hamburger-lines span {
-            width: 17px;
-            height: 2px;
-            background: #f8fafc;
-            border-radius: 2px;
-        }
-
-        .msg-counter-pill {
-            position: absolute;
-            top: -5px;
-            left: -6px;
-            min-width: 18px;
-            height: 18px;
-            padding: 0 4px;
-            border-radius: 999px;
-            background: #ef4444;
-            border: 1.5px solid #0f0b0d;
-            color: #fff;
-            font-size: 10px;
-            font-weight: 800;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-        }
-
-        /* Нижня панель «Зараз у повітрі» */
-        .air-bar {
-            position: fixed;
-            left: 50%;
+            left: 14px;
             bottom: 14px;
-            transform: translateX(-50%);
             z-index: 1000;
-            width: min(440px, calc(100vw - 24px));
-            background: var(--bg-panel);
-            backdrop-filter: blur(14px);
-            border: 1px solid var(--border-red);
-            border-radius: 18px;
-            padding: 10px 14px;
-            box-shadow: 0 12px 32px rgba(0, 0, 0, 0.75);
-            transition: all 0.2s ease;
+            width: min(330px, calc(100vw - 28px));
+            background: var(--bg-glass);
+            backdrop-filter: blur(12px);
+            border: 1px solid var(--border-line);
+            border-radius: 14px;
+            padding: 10px 12px;
+            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.65);
         }
 
-        .air-bar.collapsed .air-body {
+        .dock-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 8px;
+            font-size: 12px;
+            font-weight: 800;
+            color: var(--accent-sky);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .targets-scroll {
+            max-height: 155px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .targets-dock.minimized .targets-scroll {
             display: none;
         }
 
-        .air-top-row {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 8px;
-        }
-
-        .air-label {
-            font-size: 13px;
-            font-weight: 800;
-            color: #ffffff;
-            display: flex;
-            align-items: center;
-            gap: 7px;
-        }
-
-        .air-chips {
-            display: flex;
-            align-items: center;
-            gap: 5px;
-            flex-wrap: wrap;
-        }
-
-        .chip {
-            font-size: 11px;
-            font-weight: 700;
-            padding: 2px 8px;
-            border-radius: 999px;
-        }
-
-        .chip.red {
-            background: rgba(239, 68, 68, 0.22);
-            border: 1px solid rgba(248, 113, 113, 0.65);
-            color: #fca5a5;
-        }
-
-        .chip.yellow {
-            background: rgba(250, 204, 21, 0.16);
-            border: 1px solid rgba(250, 204, 21, 0.6);
-            color: #fde047;
-        }
-
-        .mini-btn {
-            background: rgba(255, 255, 255, 0.07);
-            border: 1px solid rgba(255, 255, 255, 0.15);
-            color: #f8fafc;
-            border-radius: 8px;
-            padding: 3px 8px;
-            font-size: 11px;
-            font-weight: 700;
+        .target-item {
+            background: var(--bg-row);
+            border: 1px solid rgba(148, 163, 184, 0.16);
+            border-radius: 10px;
+            padding: 7px 10px;
             cursor: pointer;
-        }
-
-        .air-body {
-            margin-top: 8px;
             display: flex;
             flex-direction: column;
-            gap: 5px;
-            max-height: 135px;
-            overflow-y: auto;
+            gap: 2px;
         }
 
-        .air-row {
+        .target-item:hover {
+            border-color: var(--accent-sky);
+        }
+
+        .target-item-top {
             display: flex;
-            align-items: center;
             justify-content: space-between;
-            background: var(--bg-card);
-            border: 1px solid var(--border-subtle);
-            border-radius: 10px;
-            padding: 6px 10px;
-            font-size: 11.5px;
-            cursor: pointer;
+            font-size: 12px;
+            font-weight: 800;
         }
 
-        .air-row:hover {
-            background: rgba(54, 24, 34, 0.95);
+        .target-item-sub {
+            font-size: 11px;
+            color: var(--text-secondary);
         }
 
-        .ruler-panel {
+        /* Панель вимірювання */
+        .measure-box {
             position: fixed;
-            left: 12px;
-            top: 62px;
+            left: 14px;
+            top: 68px;
             z-index: 1001;
-            width: min(310px, calc(100vw - 24px));
-            background: var(--bg-panel);
-            backdrop-filter: blur(14px);
-            border: 1px solid var(--border-red);
-            border-radius: 16px;
+            width: min(300px, calc(100vw - 28px));
+            background: var(--bg-glass);
+            backdrop-filter: blur(12px);
+            border: 1px solid var(--border-line);
+            border-radius: 14px;
             padding: 12px;
-            box-shadow: 0 12px 32px rgba(0, 0, 0, 0.78);
+            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.7);
         }
 
-        .ruler-panel.hidden { display: none; }
-        .ruler-select { width: 100%; background: #170d11; color: #f8fafc; border: 1px solid rgba(239, 68, 68, 0.45); border-radius: 9px; padding: 6px 9px; font-size: 12px; margin: 6px 0 8px; }
-        .ruler-info { font-size: 11.5px; line-height: 1.48; color: #e2e8f0; margin-bottom: 9px; }
-        .ruler-actions { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
-        .ruler-actions button { background: rgba(153, 27, 27, 0.38); border: 1px solid rgba(248, 113, 113, 0.45); color: #fff; border-radius: 8px; padding: 6px 4px; font-size: 11px; font-weight: 700; cursor: pointer; }
+        .measure-box.hidden { display: none; }
+        .measure-select { width: 100%; background: #0f172a; color: #f8fafc; border: 1px solid var(--border-line); border-radius: 8px; padding: 6px 8px; font-size: 12px; margin: 6px 0 8px; }
+        .measure-text { font-size: 11.5px; line-height: 1.45; color: #e2e8f0; margin-bottom: 8px; }
+        .measure-btns { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+        .measure-btns button { background: rgba(30, 41, 59, 0.9); border: 1px solid rgba(148, 163, 184, 0.3); color: #f8fafc; border-radius: 8px; padding: 6px 4px; font-size: 11px; font-weight: 700; cursor: pointer; }
 
-        .side-drawer {
+        /* Висувна панель налаштувань / стрічки */
+        .drawer {
             position: fixed;
-            top: 12px;
-            right: 60px;
-            width: min(345px, calc(100vw - 74px));
-            max-height: calc(100vh - 28px);
-            background: var(--bg-panel);
-            backdrop-filter: blur(16px);
-            border: 1px solid var(--border-red);
-            border-radius: 16px;
+            top: 62px;
+            right: 14px;
+            width: min(340px, calc(100vw - 28px));
+            max-height: calc(100vh - 84px);
+            background: var(--bg-glass);
+            backdrop-filter: blur(14px);
+            border: 1px solid var(--border-line);
+            border-radius: 14px;
             z-index: 1002;
-            padding: 13px;
+            padding: 12px;
             overflow-y: auto;
-            box-shadow: 0 16px 40px rgba(0, 0, 0, 0.85);
-            transition: transform 0.2s ease, opacity 0.2s ease;
+            box-shadow: 0 16px 38px rgba(0, 0, 0, 0.78);
         }
 
-        .side-drawer.hidden { transform: translateX(25px); opacity: 0; pointer-events: none; }
-        .menu-title { font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.7px; color: #fca5a5; margin-bottom: 8px; }
-        .feed-card { background: var(--bg-card); border: 1px solid rgba(239, 68, 68, 0.22); border-radius: 11px; padding: 9px 11px; font-size: 12px; margin-bottom: 8px; line-height: 1.42; }
-        .feed-top { display: flex; justify-content: space-between; font-size: 10.5px; color: #f87171; font-weight: 700; margin-bottom: 4px; }
-        .layer-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; margin-bottom: 11px; }
-        .layer-btn { background: var(--bg-card); border: 1px solid rgba(255, 255, 255, 0.12); color: #f1f5f9; padding: 7px; border-radius: 10px; font-size: 11.5px; font-weight: 700; cursor: pointer; }
-        .layer-btn.active { background: rgba(185, 28, 28, 0.45); border-color: #ef4444; color: #fff; }
-        .menu-row { display: flex; align-items: center; justify-content: space-between; padding: 9px 4px; margin-bottom: 10px; border-top: 1px solid rgba(255, 255, 255, 0.10); border-bottom: 1px solid rgba(255, 255, 255, 0.10); font-size: 12px; font-weight: 700; cursor: pointer; }
-        .filter-btns { display: flex; gap: 6px; margin-bottom: 8px; }
-        .filter-btns button { flex: 1; background: rgba(153, 27, 27, 0.35); border: 1px solid rgba(239, 68, 68, 0.45); color: #fee2e2; padding: 6px; border-radius: 9px; font-size: 11px; font-weight: 700; cursor: pointer; }
-        .filter-item { display: flex; align-items: center; gap: 9px; padding: 5px 6px; border-radius: 9px; font-size: 12px; cursor: pointer; }
-        .filter-item:hover { background: rgba(255, 255, 255, 0.06); }
-        .filter-item input, .menu-row input { accent-color: #ef4444; width: 14px; height: 14px; cursor: pointer; }
+        .drawer.hidden { display: none; }
+        .sec-label { font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.6px; color: var(--accent-sky); margin-bottom: 8px; }
+        .layer-tabs { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; margin-bottom: 10px; }
+        .layer-tab { background: var(--bg-row); border: 1px solid rgba(148, 163, 184, 0.2); color: #e2e8f0; padding: 7px; border-radius: 9px; font-size: 11.5px; font-weight: 700; cursor: pointer; }
+        .layer-tab.active { background: rgba(2, 132, 199, 0.35); border-color: var(--accent-sky); color: #fff; }
+        .switch-line { display: flex; align-items: center; justify-content: space-between; padding: 8px 4px; margin-bottom: 10px; border-top: 1px solid rgba(148, 163, 184, 0.15); border-bottom: 1px solid rgba(148, 163, 184, 0.15); font-size: 12px; font-weight: 700; cursor: pointer; }
+        .bulk-row { display: flex; gap: 6px; margin-bottom: 8px; }
+        .bulk-row button { flex: 1; background: rgba(30, 41, 59, 0.9); border: 1px solid rgba(148, 163, 184, 0.3); color: #f1f5f9; padding: 6px; border-radius: 8px; font-size: 11px; font-weight: 700; cursor: pointer; }
+        .chk-row { display: flex; align-items: center; gap: 8px; padding: 5px 6px; border-radius: 8px; font-size: 12px; cursor: pointer; }
+        .chk-row:hover { background: rgba(255, 255, 255, 0.05); }
+        .chk-row input, .switch-line input { accent-color: var(--accent-sky); width: 14px; height: 14px; cursor: pointer; }
+        .msg-card { background: var(--bg-row); border: 1px solid rgba(148, 163, 184, 0.18); border-radius: 10px; padding: 8px 10px; margin-bottom: 8px; font-size: 12px; line-height: 1.4; }
+        .msg-meta { display: flex; justify-content: space-between; font-size: 10.5px; color: var(--accent-sky); font-weight: 700; margin-bottom: 4px; }
 
-        .marker-box { position: relative; display: flex; align-items: center; justify-content: center; }
-        .marker-ring { position: absolute; width: 42px; height: 42px; border-radius: 50%; border: 1.5px solid currentColor; opacity: 0; animation: pulseRing 1.9s infinite ease-out; pointer-events: none; }
-        @keyframes pulseRing { 0% { transform: scale(0.45); opacity: 0.9; } 100% { transform: scale(1.42); opacity: 0; } }
+        .marker-wrap { position: relative; display: flex; align-items: center; justify-content: center; }
+        .marker-pulse { position: absolute; width: 40px; height: 40px; border-radius: 50%; border: 1.5px solid currentColor; opacity: 0; animation: radarPulse 2s infinite ease-out; pointer-events: none; }
+        @keyframes radarPulse { 0% { transform: scale(0.45); opacity: 0.85; } 100% { transform: scale(1.38); opacity: 0; } }
 
-        .marker-tag {
+        .marker-caption {
             position: absolute;
-            top: 34px;
-            background: rgba(13, 10, 12, 0.94);
-            border: 1px solid rgba(255, 255, 255, 0.2);
+            top: 33px;
+            background: rgba(9, 13, 22, 0.92);
+            border: 1px solid rgba(148, 163, 184, 0.35);
             color: #f8fafc;
             font-size: 10.5px;
-            font-weight: 800;
+            font-weight: 700;
             padding: 2px 7px;
             border-radius: 6px;
             white-space: nowrap;
             pointer-events: none;
-            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.75);
         }
 
-        .leaflet-popup-content-wrapper { background: rgba(14, 10, 12, 0.96); color: #f8fafc; border: 1px solid rgba(239, 68, 68, 0.6); border-radius: 12px; }
-        .leaflet-popup-tip { background: rgba(14, 10, 12, 0.96); }
-        .popup-card { font-size: 12px; line-height: 1.48; min-width: 190px; }
-        .popup-title { font-size: 13.5px; font-weight: 800; margin-bottom: 4px; }
+        .leaflet-popup-content-wrapper { background: rgba(11, 16, 26, 0.96); color: #f1f5f9; border: 1px solid var(--accent-sky); border-radius: 12px; }
+        .leaflet-popup-tip { background: rgba(11, 16, 26, 0.96); }
+        .pop-box { font-size: 12px; line-height: 1.45; min-width: 185px; }
+        .pop-title { font-size: 13px; font-weight: 800; margin-bottom: 4px; }
     </style>
 </head>
 <body>
 
-    <div class="top-hud">
-        <div class="channel-logo" title="Пульс неба Запоріжжя">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
-                <circle cx="12" cy="12" r="9.5" stroke="#ef4444" stroke-width="1.6"/>
-                <path d="M3 13 H7 L9 9 L12 16 L14.5 10.5 L16.5 13 H21" stroke="#facc15" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
-            </svg>
+    <div class="top-left-hud">
+        <div>
+            <div class="radar-title">ПУЛЬС НЕБА ЗАПОРІЖЖЯ</div>
+            <div class="radar-sub">Моніторинг повітряного простору</div>
         </div>
-        <div class="brand-main">Пульс неба Запоріжжя</div>
-        <div class="hud-sep"></div>
-        <div class="hud-clock" id="liveClock">00:00:00</div>
-        <div class="target-badge calm" id="targetBadge">
-            <span class="status-led"></span>
-            <span id="targetCountText">0 цілей</span>
-        </div>
+        <div class="hud-divider"></div>
+        <div class="hud-time" id="clockBox">00:00:00</div>
+        <div class="hud-counter idle" id="counterBox">0 цілей</div>
     </div>
 
-    <div class="right-dock">
-        <button class="dock-btn" id="menuBtn" onclick="toggleMenu()" title="Меню та шари">
-            <div class="hamburger-lines"><span></span><span></span><span></span></div>
+    <div class="top-right-controls">
+        <button class="icon-btn" id="btnFeed" onclick="openDrawer('feedDrawer', 'btnFeed')">
+            <span>Стрічка</span>
+            <span class="pill-num" id="feedNum">0</span>
         </button>
-
-        <button class="dock-btn" id="feedBtn" onclick="toggleFeed()" title="Повідомлення Очі Всюди">
-            <span class="msg-counter-pill" id="feedCountBadge">0</span>
-            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
-            </svg>
+        <button class="icon-btn" id="btnMeasure" onclick="toggleMeasure()">
+            <span>Дистанція</span>
         </button>
-
-        <button class="dock-btn" id="rulerBtn" onclick="toggleRuler()" title="Лінійка">
-            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M21.3 15.3a2.4 2.4 0 0 1 0 3.4l-2.6 2.6a2.4 2.4 0 0 1-3.4 0L2.7 8.7a2.41 2.41 0 0 1 0-3.4l2.6-2.6a2.41 2.41 0 0 1 3.4 0Z"></path>
-                <path d="m14.5 12.5 2-2"></path><path d="m11.5 9.5 2-2"></path><path d="m8.5 6.5 2-2"></path><path d="m17.5 15.5 2-2"></path>
-            </svg>
+        <button class="icon-btn" id="btnMenu" onclick="openDrawer('menuDrawer', 'btnMenu')">
+            <span>Фільтри</span>
         </button>
     </div>
 
-    <div class="ruler-panel hidden" id="rulerPanel">
-        <div class="menu-title">Безкінечна лінійка</div>
-        <select class="ruler-select" id="rulerSpeedSelect" onchange="updateRulerStats()">
+    <div class="measure-box hidden" id="measureBox">
+        <div class="sec-label">Калькулятор підльоту</div>
+        <select class="measure-select" id="measureSpeed" onchange="refreshMeasure()">
             <option value="185">Шахед (~185 км/год)</option>
-            <option value="550">Реактив (~550 км/год)</option>
+            <option value="550">Реактивний БпЛА (~550 км/год)</option>
             <option value="850">КАБ / Ракета (~850 км/год)</option>
             <option value="1150">Авіація (~1150 км/год)</option>
             <option value="3200">Балістика (~3200 км/год)</option>
             <option value="140">БпЛА (~140 км/год)</option>
         </select>
-        <div class="ruler-info" id="rulerInfo">Клікайте по карті: точка 1 → 2 → 3...</div>
-        <div class="ruler-actions">
-            <button onclick="undoRulerPoint()">Назад</button>
-            <button onclick="clearRuler()">Скинути</button>
-            <button onclick="toggleRuler()">Закрити</button>
+        <div class="measure-text" id="measureInfo">Клікніть по карті для додавання точок маршруту.</div>
+        <div class="measure-btns">
+            <button onclick="undoMeasure()">Назад</button>
+            <button onclick="clearMeasure()">Очистити</button>
+            <button onclick="toggleMeasure()">Закрити</button>
         </div>
     </div>
 
-    <div class="air-bar" id="airBar">
-        <div class="air-top-row">
-            <div class="air-label">
-                <span style="color:#ef4444;">▲</span>
-                <span>Зараз у повітрі</span>
-            </div>
-            <div class="air-chips" id="airChips"></div>
-            <button class="mini-btn" id="airToggleBtn" onclick="toggleAirBar()">Згорнути</button>
+    <div class="targets-dock" id="targetsDock">
+        <div class="dock-header">
+            <span>Активні цілі</span>
+            <button onclick="toggleDock()" id="dockBtn" style="background:none;border:none;color:#94a3b8;font-size:11px;font-weight:700;cursor:pointer;">Згорнути</button>
         </div>
-        <div class="air-body" id="airBody"></div>
+        <div class="targets-scroll" id="targetsList">
+            <div style="color:#94a3b8;font-size:12px;">Цілей наразі немає</div>
+        </div>
     </div>
 
-    <div class="side-drawer hidden" id="feedPanel">
-        <div class="menu-title">Очі Всюди • Повідомлення</div>
-        <div id="feedList"><div style="color:#94a3b8;font-size:12px;">Очікування повідомлень...</div></div>
+    <div class="drawer hidden" id="feedDrawer">
+        <div class="sec-label">Останні повідомлення</div>
+        <div id="feedContainer"><div style="color:#94a3b8;font-size:12px;">Повідомлень поки немає</div></div>
     </div>
 
-    <div class="side-drawer hidden" id="sideMenu">
-        <div class="menu-title">Шар карти</div>
-        <div class="layer-grid">
-            <button class="layer-btn active" data-layer="satellite" onclick="setLayer('satellite')">Супутник</button>
-            <button class="layer-btn" data-layer="map" onclick="setLayer('map')">Карта</button>
-            <button class="layer-btn" data-layer="terrain" onclick="setLayer('terrain')">Рельєф</button>
-            <button class="layer-btn" data-layer="radar" onclick="setLayer('radar')">Чорний радар</button>
+    <div class="drawer hidden" id="menuDrawer">
+        <div class="sec-label">Тип карти</div>
+        <div class="layer-tabs">
+            <button class="layer-tab active" data-l="satellite" onclick="changeLayer('satellite')">Супутник</button>
+            <button class="layer-tab" data-l="map" onclick="changeLayer('map')">Схема</button>
+            <button class="layer-tab" data-l="terrain" onclick="changeLayer('terrain')">Рельєф</button>
+            <button class="layer-tab" data-l="radar" onclick="changeLayer('radar')">Нічний режим</button>
         </div>
-        <label class="menu-row">
-            <span>Лінія фронту / ТОТ</span>
-            <input type="checkbox" checked onchange="toggleFrontline(this.checked)">
+        <label class="switch-line">
+            <span>Лінія зіткнення</span>
+            <input type="checkbox" checked onchange="toggleFront(this.checked)">
         </label>
-        <div class="menu-title">Цілі на карті</div>
-        <div class="filter-btns">
-            <button onclick="setAll(true)">Усі</button>
-            <button onclick="setAll(false)">Приховати</button>
+        <div class="sec-label">Відображення типів загроз</div>
+        <div class="bulk-row">
+            <button onclick="setFilterState(true)">Увімкнути всі</button>
+            <button onclick="setFilterState(false)">Вимкнути всі</button>
         </div>
-        <div id="filterList"></div>
+        <div id="threatCheckboxes"></div>
     </div>
 
     <div id="map"></div>
 
     <script>
         const FIREBASE_DB = "https://pulse-of-the-sky-zaporizhzhia-default-rtdb.europe-west1.firebasedatabase.app";
-        const FEED_TTL_SEC = 1200;
+        const FEED_TTL_SEC = 1800;
 
-        const THREATS = {
-            shahed: { name: "Шахед", group: "yellow", color: "#facc15", svg: `<svg width="30" height="30" viewBox="0 0 32 32"><circle cx="16" cy="16" r="14" fill="rgba(250,204,21,0.16)" stroke="#facc15" stroke-width="1.3"/><path d="M16 3 L27 25 L22 25 L19 22 L13 22 L10 25 L5 25 Z" fill="#facc15" stroke="#1c1917" stroke-width="1.2"/></svg>` },
-            unknown_uav: { name: "Невідомий БпЛА", group: "yellow", color: "#facc15", svg: `<svg width="30" height="30" viewBox="0 0 32 32"><circle cx="16" cy="16" r="14" fill="rgba(250,204,21,0.16)" stroke="#facc15" stroke-width="1.3"/><polygon points="16,4 26,23 16,18 6,23" fill="#facc15" stroke="#1c1917" stroke-width="1.2"/><circle cx="16" cy="14" r="2.5" fill="#ffffff"/></svg>` },
-            banderol: { name: "Бандероль", group: "yellow", color: "#f59e0b", svg: `<svg width="28" height="28" viewBox="0 0 32 32"><circle cx="16" cy="16" r="13.5" fill="rgba(245,158,11,0.16)" stroke="#f59e0b" stroke-width="1.3"/><path d="M16 4 L19 9 L26 14 L26 16 L19 15 L19 24 L22 26 L10 26 L13 24 L13 15 L6 16 L6 14 L13 9 Z" fill="#f59e0b" stroke="#1c1917" stroke-width="1.1"/></svg>` },
-            recon_uav: { name: "Розвідувальний БПЛА", group: "yellow", color: "#fde047", svg: `<svg width="28" height="28" viewBox="0 0 32 32"><circle cx="16" cy="16" r="13.5" fill="rgba(253,224,71,0.16)" stroke="#fde047" stroke-width="1.3"/><path d="M16 4 L17.8 12 L28 14.5 L28 16.5 L17.8 16 L17.5 24 L21 26.5 L11 26.5 L14.5 24 L14.2 16 L4 16.5 L4 14.5 L14.2 12 Z" fill="#fde047" stroke="#1c1917" stroke-width="1.1"/></svg>` },
-            molniya: { name: "БПЛА Молнія", group: "yellow", color: "#fbbf24", svg: `<svg width="28" height="28" viewBox="0 0 32 32"><circle cx="16" cy="16" r="13.5" fill="rgba(251,191,36,0.16)" stroke="#fbbf24" stroke-width="1.3"/><path d="M16 4 L18 11 L27 13 L18 15 L17.5 23 L21 26 L11 26 L14.5 23 L14 15 L5 13 L14 11 Z" fill="#fbbf24" stroke="#1c1917" stroke-width="1.1"/></svg>` },
-            lancet: { name: "Ланцет", group: "yellow", color: "#f59e0b", svg: `<svg width="28" height="28" viewBox="0 0 32 32"><circle cx="16" cy="16" r="13.5" fill="rgba(245,158,11,0.16)" stroke="#f59e0b" stroke-width="1.3"/><path d="M16 4 L18 10 L26 6 L20 15 L26 23 L18 19 L16 27 L14 19 L6 23 L12 15 L6 6 L14 10 Z" fill="#f59e0b" stroke="#1c1917" stroke-width="1.1"/></svg>` },
-            fpv: { name: "FPV-дрон", group: "yellow", color: "#facc15", svg: `<svg width="28" height="28" viewBox="0 0 32 32"><circle cx="16" cy="16" r="13.5" fill="rgba(250,204,21,0.16)" stroke="#facc15" stroke-width="1.3"/><line x1="9" y1="9" x2="23" y2="23" stroke="#facc15" stroke-width="2.2"/><line x1="23" y1="9" x2="9" y2="23" stroke="#facc15" stroke-width="2.2"/><rect x="13" y="13" width="6" height="6" rx="1.5" fill="#facc15" stroke="#1c1917" stroke-width="1"/></svg>` },
-            jet_uav: { name: "Реактив", group: "red", color: "#ef4444", svg: `<svg width="32" height="32" viewBox="0 0 32 32"><circle cx="16" cy="16" r="14.5" fill="rgba(239,68,68,0.22)" stroke="#ef4444" stroke-width="1.5"/><path d="M16 3 L19 11 L28 21 L26 23 L18.5 19.5 L18 24 L21 26.5 L11 26.5 L14 24 L13.5 19.5 L6 23 L4 21 L13 11 Z" fill="#ef4444" stroke="#ffffff" stroke-width="1.1"/><polygon points="14.5,26.5 17.5,26.5 16,30.5" fill="#fde047"/></svg>` },
-            su34: { name: "Су-34", group: "red", color: "#dc2626", svg: `<svg width="32" height="32" viewBox="0 0 32 32"><circle cx="16" cy="16" r="14.5" fill="rgba(220,38,38,0.22)" stroke="#dc2626" stroke-width="1.5"/><path d="M16 3 L18.5 10 L29 18 L29 20 L19 18.5 L19 24 L23 26.5 L9 26.5 L13 24 L13 18.5 L3 20 L3 18 L13.5 10 Z" fill="#dc2626" stroke="#ffffff" stroke-width="1.1"/></svg>` },
-            su35: { name: "Су-35", group: "red", color: "#ef4444", svg: `<svg width="32" height="32" viewBox="0 0 32 32"><circle cx="16" cy="16" r="14.5" fill="rgba(239,68,68,0.22)" stroke="#ef4444" stroke-width="1.5"/><path d="M16 2.5 L18 10 L29 19 L28 21 L18.5 19 L18.5 24.5 L22.5 27 L9.5 27 L13.5 24.5 L13.5 19 L4 21 L3 19 L14 10 Z" fill="#ef4444" stroke="#ffffff" stroke-width="1.1"/></svg>` },
-            su30: { name: "Су-30", group: "red", color: "#e11d48", svg: `<svg width="32" height="32" viewBox="0 0 32 32"><circle cx="16" cy="16" r="14.5" fill="rgba(225,29,72,0.22)" stroke="#e11d48" stroke-width="1.5"/><path d="M16 3 L18.2 10.5 L28.5 18.5 L27.5 20.5 L18.5 18.8 L18.5 24.5 L22 27 L10 27 L13.5 24.5 L13.5 18.8 L4.5 20.5 L3.5 18.5 L13.8 10.5 Z" fill="#e11d48" stroke="#ffffff" stroke-width="1.1"/></svg>` },
-            su57: { name: "Су-57", group: "red", color: "#b91c1c", svg: `<svg width="32" height="32" viewBox="0 0 32 32"><circle cx="16" cy="16" r="14.5" fill="rgba(185,28,28,0.25)" stroke="#b91c1c" stroke-width="1.5"/><path d="M16 2.5 L19.5 10 L29 18 L26 21 L19.5 20 L22 27 L17 25.5 L16 28 L15 25.5 L10 27 L12.5 20 L6 21 L3 18 L12.5 10 Z" fill="#b91c1c" stroke="#ffffff" stroke-width="1.1"/></svg>` },
-            unknown_aircraft: { name: "Авіація", group: "red", color: "#ef4444", svg: `<svg width="30" height="30" viewBox="0 0 32 32"><circle cx="16" cy="16" r="14" fill="rgba(239,68,68,0.2)" stroke="#ef4444" stroke-width="1.4"/><path d="M16 3 L18.5 11 L28 18 L28 20 L18.5 18.5 L18.5 24.5 L22 27 L10 27 L13.5 24.5 L13.5 18.5 L4 20 L4 18 L13.5 11 Z" fill="#ef4444" stroke="#ffffff" stroke-width="1.1"/></svg>` },
-            kab: { name: "КАБ", group: "red", color: "#dc2626", svg: `<svg width="30" height="30" viewBox="0 0 32 32"><circle cx="16" cy="16" r="14" fill="rgba(220,38,38,0.22)" stroke="#dc2626" stroke-width="1.4"/><path d="M16 3 C19.5 8 19.5 15 18.5 21 L22.5 25.5 L9.5 25.5 L13.5 21 C12.5 15 12.5 8 16 3 Z" fill="#dc2626" stroke="#ffffff" stroke-width="1.2"/></svg>` },
-            cruise_missile: { name: "Ракета", group: "red", color: "#ef4444", svg: `<svg width="32" height="32" viewBox="0 0 32 32"><circle cx="16" cy="16" r="14.5" fill="rgba(239,68,68,0.24)" stroke="#ef4444" stroke-width="1.5"/><path d="M16 2.5 L18.2 8 L18.2 13 L27 17 L27 19 L18.2 17.5 L18.2 24.5 L21.5 27.5 L10.5 27.5 L13.8 24.5 L13.8 17.5 L5 19 L5 17 L13.8 13 L13.8 8 Z" fill="#ef4444" stroke="#ffffff" stroke-width="1.1"/></svg>` },
-            ballistic: { name: "Балістика", group: "red", color: "#b91c1c", svg: `<svg width="32" height="32" viewBox="0 0 32 32"><circle cx="16" cy="16" r="14.5" fill="rgba(185,28,28,0.28)" stroke="#ef4444" stroke-width="1.6"/><path d="M16 2.5 L19.5 10 L19.5 23 L22.5 26.5 L9.5 26.5 L12.5 23 L12.5 10 Z" fill="#dc2626" stroke="#fde047" stroke-width="1.3"/></svg>` },
-            mlrs: { name: "РСЗВ", group: "red", color: "#f43f5e", svg: `<svg width="28" height="28" viewBox="0 0 32 32"><circle cx="16" cy="16" r="13.5" fill="rgba(244,63,94,0.2)" stroke="#f43f5e" stroke-width="1.4"/><line x1="8" y1="22" x2="22" y2="8" stroke="#ef4444" stroke-width="2.6"/><line x1="12" y1="25" x2="25" y2="12" stroke="#fca5a5" stroke-width="2.2"/></svg>` },
-            artillery: { name: "Арта", group: "red", color: "#ef4444", svg: `<svg width="28" height="28" viewBox="0 0 32 32"><circle cx="16" cy="16" r="13.5" fill="rgba(239,68,68,0.2)" stroke="#ef4444" stroke-width="1.4"/><polygon points="16,5 19,12 27,12 20.5,17 23,25 16,20 9,25 11.5,17 5,12 13,12" fill="#ef4444" stroke="#ffffff" stroke-width="1"/></svg>` }
+        const THREAT_STYLES = {
+            shahed: { name: "Шахед", color: "#f59e0b", svg: `<svg width="28" height="28" viewBox="0 0 32 32"><polygon points="16,4 26,25 16,20 6,25" fill="#f59e0b" stroke="#0f172a" stroke-width="1.4"/></svg>` },
+            unknown_uav: { name: "Невідомий БпЛА", color: "#facc15", svg: `<svg width="28" height="28" viewBox="0 0 32 32"><polygon points="16,4 25,24 16,19 7,24" fill="#facc15" stroke="#0f172a" stroke-width="1.4"/><circle cx="16" cy="14" r="2.3" fill="#0f172a"/></svg>` },
+            banderol: { name: "Бандероль", color: "#fb923c", svg: `<svg width="28" height="28" viewBox="0 0 32 32"><path d="M16 4 L27 16 L16 27 L5 16 Z" fill="#fb923c" stroke="#0f172a" stroke-width="1.4"/></svg>` },
+            recon_uav: { name: "Розвідувальний БпЛА", color: "#38bdf8", svg: `<svg width="28" height="28" viewBox="0 0 32 32"><path d="M16 4 L28 15 L19 17 L18 26 L14 26 L13 17 L4 15 Z" fill="#38bdf8" stroke="#0f172a" stroke-width="1.3"/></svg>` },
+            molniya: { name: "БпЛА Молнія", color: "#a3e635", svg: `<svg width="28" height="28" viewBox="0 0 32 32"><polygon points="18,3 8,17 15,17 13,29 24,14 17,14" fill="#a3e635" stroke="#0f172a" stroke-width="1.3"/></svg>` },
+            lancet: { name: "Ланцет", color: "#fbbf24", svg: `<svg width="28" height="28" viewBox="0 0 32 32"><polygon points="16,3 22,16 16,29 10,16" fill="#fbbf24" stroke="#0f172a" stroke-width="1.3"/></svg>` },
+            fpv: { name: "FPV-дрон", color: "#c084fc", svg: `<svg width="28" height="28" viewBox="0 0 32 32"><circle cx="16" cy="16" r="9" fill="#c084fc" stroke="#0f172a" stroke-width="1.5"/><circle cx="16" cy="16" r="3" fill="#0f172a"/></svg>` },
+            jet_uav: { name: "Реактивний БпЛА", color: "#f43f5e", svg: `<svg width="30" height="30" viewBox="0 0 32 32"><path d="M16 3 L27 23 L16 19 L5 23 Z" fill="#f43f5e" stroke="#ffffff" stroke-width="1.2"/></svg>` },
+            su34: { name: "Су-34", color: "#ef4444", svg: `<svg width="30" height="30" viewBox="0 0 32 32"><path d="M16 3 L28 19 L18 18 L18 27 L14 27 L14 18 L4 19 Z" fill="#ef4444" stroke="#ffffff" stroke-width="1.2"/></svg>` },
+            su35: { name: "Су-35", color: "#e11d48", svg: `<svg width="30" height="30" viewBox="0 0 32 32"><path d="M16 3 L28 20 L18 18 L18 27 L14 27 L14 18 L4 20 Z" fill="#e11d48" stroke="#ffffff" stroke-width="1.2"/></svg>` },
+            su30: { name: "Су-30", color: "#f43f5e", svg: `<svg width="30" height="30" viewBox="0 0 32 32"><path d="M16 3 L27 20 L18 18 L18 27 L14 27 L14 18 L5 20 Z" fill="#f43f5e" stroke="#ffffff" stroke-width="1.2"/></svg>` },
+            su57: { name: "Су-57", color: "#be123c", svg: `<svg width="30" height="30" viewBox="0 0 32 32"><path d="M16 2.5 L28 19 L19 20 L21 27 L16 25 L11 27 L13 20 L4 19 Z" fill="#be123c" stroke="#ffffff" stroke-width="1.2"/></svg>` },
+            unknown_aircraft: { name: "Авіація", color: "#ef4444", svg: `<svg width="28" height="28" viewBox="0 0 32 32"><path d="M16 3 L27 19 L18 18 L18 27 L14 27 L14 18 L5 19 Z" fill="#ef4444" stroke="#ffffff" stroke-width="1.2"/></svg>` },
+            kab: { name: "КАБ", color: "#f87171", svg: `<svg width="28" height="28" viewBox="0 0 32 32"><path d="M16 3 L22 20 L16 28 L10 20 Z" fill="#f87171" stroke="#0f172a" stroke-width="1.3"/></svg>` },
+            cruise_missile: { name: "Ракета", color: "#fb7185", svg: `<svg width="30" height="30" viewBox="0 0 32 32"><path d="M16 2.5 L20 12 L27 18 L18 17 L18 27 L14 27 L14 17 L5 18 L12 12 Z" fill="#fb7185" stroke="#0f172a" stroke-width="1.2"/></svg>` },
+            ballistic: { name: "Балістика", color: "#dc2626", svg: `<svg width="30" height="30" viewBox="0 0 32 32"><polygon points="16,2 22,12 20,27 12,27 10,12" fill="#dc2626" stroke="#fde047" stroke-width="1.3"/></svg>` },
+            mlrs: { name: "РСЗВ", color: "#f97316", svg: `<svg width="28" height="28" viewBox="0 0 32 32"><rect x="7" y="7" width="18" height="18" rx="4" fill="#f97316" stroke="#0f172a" stroke-width="1.4"/></svg>` },
+            artillery: { name: "Артилерія", color: "#ef4444", svg: `<svg width="28" height="28" viewBox="0 0 32 32"><circle cx="16" cy="16" r="10" fill="#ef4444" stroke="#ffffff" stroke-width="1.3"/></svg>` }
         };
 
-        const activeFilters = {};
-        Object.keys(THREATS).forEach(k => activeFilters[k] = true);
+        const filterState = {};
+        Object.keys(THREAT_STYLES).forEach(k => filterState[k] = true);
 
-        function escapeHtml(str) {
-            return String(str || '').replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+        function esc(s) {
+            return String(s || '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
         }
 
-        function renderFilterList() {
-            const box = document.getElementById('filterList');
+        function buildCheckboxes() {
+            const box = document.getElementById('threatCheckboxes');
             box.innerHTML = '';
-            Object.entries(THREATS).forEach(([key, item]) => {
-                const label = document.createElement('label');
-                label.className = 'filter-item';
-                label.innerHTML = `<input type="checkbox" ${activeFilters[key] ? 'checked' : ''} onchange="toggleFilter('${key}', this.checked)"><span style="display:flex;align-items:center;">${item.svg}</span><span>${item.name}</span>`;
-                box.appendChild(label);
+            Object.entries(THREAT_STYLES).forEach(([k, st]) => {
+                const row = document.createElement('label');
+                row.className = 'chk-row';
+                row.innerHTML = `<input type="checkbox" ${filterState[k] ? 'checked' : ''} onchange="onToggleFilter('${k}', this.checked)"><span style="display:flex;align-items:center;">${st.svg}</span><span>${st.name}</span>`;
+                box.appendChild(row);
             });
         }
 
-        function toggleFilter(key, val) { activeFilters[key] = val; updateMarkersFrame(); }
-        function setAll(val) { Object.keys(THREATS).forEach(k => activeFilters[k] = val); renderFilterList(); updateMarkersFrame(); }
+        function onToggleFilter(k, v) { filterState[k] = v; renderTargets(); }
+        function setFilterState(v) { Object.keys(THREAT_STYLES).forEach(k => filterState[k] = v); buildCheckboxes(); renderTargets(); }
 
-        function closeDrawers() {
-            document.getElementById('sideMenu').classList.add('hidden');
-            document.getElementById('feedPanel').classList.add('hidden');
-            document.getElementById('menuBtn').classList.remove('active');
-            document.getElementById('feedBtn').classList.remove('active');
+        function openDrawer(drawerId, btnId) {
+            const drawer = document.getElementById(drawerId);
+            const btn = document.getElementById(btnId);
+            const isOpen = !drawer.classList.contains('hidden');
+            document.querySelectorAll('.drawer').forEach(d => d.classList.add('hidden'));
+            document.querySelectorAll('.top-right-controls .icon-btn').forEach(b => b.classList.remove('active'));
+            if (!isOpen) { drawer.classList.remove('hidden'); btn.classList.add('active'); }
         }
 
-        function toggleMenu() {
-            const menu = document.getElementById('sideMenu');
-            const wasHidden = menu.classList.contains('hidden');
-            closeDrawers();
-            if (wasHidden) { menu.classList.remove('hidden'); document.getElementById('menuBtn').classList.add('active'); }
+        function toggleDock() {
+            const dock = document.getElementById('targetsDock');
+            const btn = document.getElementById('dockBtn');
+            dock.classList.toggle('minimized');
+            btn.textContent = dock.classList.contains('minimized') ? 'Розгорнути' : 'Згорнути';
         }
 
-        function toggleFeed() {
-            const panel = document.getElementById('feedPanel');
-            const wasHidden = panel.classList.contains('hidden');
-            closeDrawers();
-            if (wasHidden) { panel.classList.remove('hidden'); document.getElementById('feedBtn').classList.add('active'); }
-        }
-
-        function toggleAirBar() {
-            const bar = document.getElementById('airBar');
-            const btn = document.getElementById('airToggleBtn');
-            bar.classList.toggle('collapsed');
-            btn.textContent = bar.classList.contains('collapsed') ? 'Список' : 'Згорнути';
-        }
-
-        renderFilterList();
+        buildCheckboxes();
 
         const map = L.map('map', { center: [47.8388, 35.1396], zoom: 9, minZoom: 2, maxZoom: 18, zoomControl: false });
         L.control.zoom({ position: 'bottomright' }).addTo(map);
 
-        const satelliteLayer = L.tileLayer('https://mt1.google.com/vt/lyrs=y&hl=uk&x={x}&y={y}&z={z}', { maxZoom: 20 });
-        const streetLayer = L.tileLayer('https://mt1.google.com/vt/lyrs=m&hl=uk&x={x}&y={y}&z={z}', { maxZoom: 20 });
-        const terrainLayer = L.tileLayer('https://mt1.google.com/vt/lyrs=p&hl=uk&x={x}&y={y}&z={z}', { maxZoom: 20 });
-        const radarLayer = L.tileLayer('https://mt1.google.com/vt/lyrs=m&hl=uk&x={x}&y={y}&z={z}', { maxZoom: 20 });
+        const layersMap = {
+            satellite: L.tileLayer('https://mt1.google.com/vt/lyrs=y&hl=uk&x={x}&y={y}&z={z}', { maxZoom: 20 }),
+            map: L.tileLayer('https://mt1.google.com/vt/lyrs=m&hl=uk&x={x}&y={y}&z={z}', { maxZoom: 20 }),
+            terrain: L.tileLayer('https://mt1.google.com/vt/lyrs=p&hl=uk&x={x}&y={y}&z={z}', { maxZoom: 20 }),
+            radar: L.tileLayer('https://mt1.google.com/vt/lyrs=m&hl=uk&x={x}&y={y}&z={z}', { maxZoom: 20 })
+        };
 
-        const baseLayers = { satellite: satelliteLayer, map: streetLayer, terrain: terrainLayer, radar: radarLayer };
-        let currentLayerKey = 'satellite';
-        let currentBase = baseLayers[currentLayerKey];
-        currentBase.addTo(map);
+        let activeLayerName = 'satellite';
+        let activeTileLayer = layersMap[activeLayerName];
+        activeTileLayer.addTo(map);
 
-        function applyLayerStyle(name) {
+        function applyTileFilter(name) {
             const pane = map.getPane('tilePane');
-            if (name === 'satellite') pane.style.filter = 'brightness(0.76) contrast(1.14) saturate(0.85)';
-            else if (name === 'radar') pane.style.filter = 'invert(100%) hue-rotate(180deg) brightness(0.86) contrast(1.25) saturate(0.2)';
-            else pane.style.filter = 'brightness(0.94) contrast(1.05)';
+            if (name === 'satellite') pane.style.filter = 'brightness(0.75) contrast(1.12) saturate(0.88)';
+            else if (name === 'radar') pane.style.filter = 'invert(100%) hue-rotate(180deg) brightness(0.85) contrast(1.2) saturate(0.35)';
+            else pane.style.filter = 'brightness(0.95) contrast(1.04)';
         }
-        applyLayerStyle(currentLayerKey);
+        applyTileFilter(activeLayerName);
 
-        function setLayer(name) {
-            map.removeLayer(currentBase);
-            currentLayerKey = name;
-            currentBase = baseLayers[name];
-            currentBase.addTo(map);
-            applyLayerStyle(name);
-            document.querySelectorAll('.layer-btn').forEach(b => b.classList.toggle('active', b.dataset.layer === name));
+        function changeLayer(name) {
+            map.removeLayer(activeTileLayer);
+            activeLayerName = name;
+            activeTileLayer = layersMap[name];
+            activeTileLayer.addTo(map);
+            applyTileFilter(name);
+            document.querySelectorAll('.layer-tab').forEach(b => b.classList.toggle('active', b.dataset.l === name));
         }
 
-        const deepStateFrontCoords = [
+        const frontCoords = [
             [47.558, 35.162], [47.549, 35.228], [47.544, 35.285], [47.541, 35.338],
             [47.532, 35.378], [47.515, 35.415], [47.506, 35.458], [47.499, 35.518],
             [47.492, 35.578], [47.478, 35.645], [47.462, 35.712], [47.448, 35.785],
@@ -592,24 +481,19 @@
             [47.515, 35.218]
         ];
 
-        const frontlinePolygon = L.polygon(deepStateFrontCoords, {
-            color: '#ef4444', weight: 2, fillColor: '#991b1b', fillOpacity: 0.22
-        }).addTo(map);
+        const frontPoly = L.polygon(frontCoords, { color: '#f43f5e', weight: 1.8, fillColor: '#9f1239', fillOpacity: 0.2 }).addTo(map);
+        const frontEdge = L.polyline(frontCoords.slice(0, 26), { color: '#fb7185', weight: 3, opacity: 0.92 }).addTo(map);
 
-        const frontlineEdge = L.polyline(deepStateFrontCoords.slice(0, 26), {
-            color: '#ff2442', weight: 3.5, opacity: 0.96
-        }).addTo(map);
-
-        function toggleFrontline(enabled) {
-            if (enabled) { frontlinePolygon.addTo(map); frontlineEdge.addTo(map); }
-            else { map.removeLayer(frontlinePolygon); map.removeLayer(frontlineEdge); }
+        function toggleFront(on) {
+            if (on) { frontPoly.addTo(map); frontEdge.addTo(map); }
+            else { map.removeLayer(frontPoly); map.removeLayer(frontEdge); }
         }
 
-        let rulerActive = false;
-        let rulerPoints = [];
-        let rulerLayer = L.layerGroup().addTo(map);
+        let measureMode = false;
+        let measurePts = [];
+        let measureGroup = L.layerGroup().addTo(map);
 
-        function calcDistanceKm(lat1, lon1, lat2, lon2) {
+        function distKm(lat1, lon1, lat2, lon2) {
             const R = 6371;
             const dLat = (lat2 - lat1) * Math.PI / 180;
             const dLon = (lon2 - lon1) * Math.PI / 180;
@@ -617,200 +501,195 @@
             return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
         }
 
-        function formatEta(km, speedKmh) {
-            if (!km || !speedKmh) return '—';
-            const totalMinutes = Math.round((km / speedKmh) * 60);
-            if (totalMinutes < 1) return '< 1 хв';
-            if (totalMinutes < 60) return `~${totalMinutes} хв`;
-            return `~${Math.floor(totalMinutes / 60)} год ${totalMinutes % 60} хв`;
+        function etaStr(km, spd) {
+            if (!km || !spd) return '—';
+            const mins = Math.round((km / spd) * 60);
+            if (mins < 1) return '< 1 хв';
+            if (mins < 60) return `~${mins} хв`;
+            return `~${Math.floor(mins / 60)} год ${mins % 60} хв`;
         }
 
-        function redrawRuler() {
-            rulerLayer.clearLayers();
-            rulerPoints.forEach((pt, idx) => {
-                L.circleMarker(pt, { radius: 5, color: '#fff', weight: 1.5, fillColor: idx === rulerPoints.length - 1 ? '#ef4444' : '#facc15', fillOpacity: 1 }).addTo(rulerLayer);
+        function drawMeasure() {
+            measureGroup.clearLayers();
+            measurePts.forEach((p, i) => {
+                L.circleMarker(p, { radius: 5, color: '#fff', weight: 1.5, fillColor: i === measurePts.length - 1 ? '#f43f5e' : '#38bdf8', fillOpacity: 1 }).addTo(measureGroup);
             });
-            if (rulerPoints.length >= 2) L.polyline(rulerPoints, { color: '#facc15', weight: 3, dashArray: '6, 5' }).addTo(rulerLayer);
-            updateRulerStats();
+            if (measurePts.length >= 2) L.polyline(measurePts, { color: '#38bdf8', weight: 3, dashArray: '6, 5' }).addTo(measureGroup);
+            refreshMeasure();
         }
 
-        function updateRulerStats() {
-            const infoEl = document.getElementById('rulerInfo');
-            const speed = Number(document.getElementById('rulerSpeedSelect').value || 185);
-            if (rulerPoints.length === 0) { infoEl.innerHTML = 'Клікайте по карті: точка 1 → 2 → 3...'; return; }
-            if (rulerPoints.length === 1) { infoEl.innerHTML = 'Точка 1 задана. Клікніть наступну точку.'; return; }
-            let totalKm = 0;
-            for (let i = 1; i < rulerPoints.length; i++) totalKm += calcDistanceKm(rulerPoints[i - 1].lat, rulerPoints[i - 1].lng, rulerPoints[i].lat, rulerPoints[i].lng);
-            infoEl.innerHTML = `<b>Точок:</b> ${rulerPoints.length}<br><b>Дистанція:</b> ${totalKm.toFixed(1)} км<br><b>Підліт (~${speed} км/год):</b> <span style="color:#fde047;font-weight:800;">${formatEta(totalKm, speed)}</span>`;
+        function refreshMeasure() {
+            const el = document.getElementById('measureInfo');
+            const spd = Number(document.getElementById('measureSpeed').value || 185);
+            if (!measurePts.length) { el.innerHTML = 'Клікніть по карті для додавання точок маршруту.'; return; }
+            if (measurePts.length === 1) { el.innerHTML = 'Початкова точка задана. Додайте наступну.'; return; }
+            let sum = 0;
+            for (let i = 1; i < measurePts.length; i++) sum += distKm(measurePts[i - 1].lat, measurePts[i - 1].lng, measurePts[i].lat, measurePts[i].lng);
+            el.innerHTML = `<b>Точок:</b> ${measurePts.length}<br><b>Відстань:</b> ${sum.toFixed(1)} км<br><b>Час підльоту:</b> <span style="color:#38bdf8;font-weight:800;">${etaStr(sum, spd)}</span>`;
         }
 
-        function undoRulerPoint() { if (rulerPoints.length > 0) { rulerPoints.pop(); redrawRuler(); } }
-        function clearRuler() { rulerPoints = []; redrawRuler(); }
-        function toggleRuler() {
-            rulerActive = !rulerActive;
-            document.getElementById('rulerBtn').classList.toggle('active', rulerActive);
-            document.getElementById('rulerPanel').classList.toggle('hidden', !rulerActive);
-            if (!rulerActive) clearRuler();
+        function undoMeasure() { if (measurePts.length) { measurePts.pop(); drawMeasure(); } }
+        function clearMeasure() { measurePts = []; drawMeasure(); }
+        function toggleMeasure() {
+            measureMode = !measureMode;
+            document.getElementById('btnMeasure').classList.toggle('active', measureMode);
+            document.getElementById('measureBox').classList.toggle('hidden', !measureMode);
+            if (!measureMode) clearMeasure();
         }
 
-        map.on('click', e => { if (rulerActive) { rulerPoints.push(e.latlng); redrawRuler(); } });
+        map.on('click', e => { if (measureMode) { measurePts.push(e.latlng); drawMeasure(); } });
 
-        setInterval(() => { document.getElementById('liveClock').textContent = new Date().toLocaleTimeString('uk-UA'); }, 1000);
+        setInterval(() => { document.getElementById('clockBox').textContent = new Date().toLocaleTimeString('uk-UA'); }, 1000);
 
-        let targetsList = [];
-        let messagesList = [];
-        const mapMarkers = {};
+        let rawTargets = [];
+        let rawMessages = [];
+        const markersMap = {};
 
-        function calcBearing(lat1, lon1, lat2, lon2) {
-            const toRad = d => d * Math.PI / 180;
-            const dLon = toRad(lon2 - lon1);
-            const y = Math.sin(dLon) * Math.cos(toRad(lat2));
-            const x = Math.cos(toRad(lat1)) * Math.sin(toRad(lat2)) - Math.sin(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.cos(dLon);
+        function bearingDeg(lat1, lon1, lat2, lon2) {
+            const r = d => d * Math.PI / 180;
+            const dLon = r(lon2 - lon1);
+            const y = Math.sin(dLon) * Math.cos(r(lat2));
+            const x = Math.cos(r(lat1)) * Math.sin(r(lat2)) - Math.sin(r(lat1)) * Math.cos(r(lat2)) * Math.cos(dLon);
             return ((Math.atan2(y, x) * 180 / Math.PI) + 360) % 360;
         }
 
-        function calcPos(t) {
+        function currentCoords(t) {
             const [lat1, lon1] = t.from_coords;
             const [lat2, lon2] = t.to_coords;
             if (lat1 === lat2 && lon1 === lon2) return [lat1, lon1];
-            const dist = calcDistanceKm(lat1, lon1, lat2, lon2);
-            if (dist < 0.08) return [lat2, lon2];
-            const elapsedHours = Math.max(0, (Date.now() / 1000 - t.updated_at) / 3600);
-            const progress = Math.min((elapsedHours * (t.speed || 250)) / dist, 1);
-            return [lat1 + (lat2 - lat1) * progress, lon1 + (lon2 - lon1) * progress];
+            const d = distKm(lat1, lon1, lat2, lon2);
+            if (d < 0.08) return [lat2, lon2];
+            const hrs = Math.max(0, (Date.now() / 1000 - t.updated_at) / 3600);
+            const p = Math.min((hrs * (t.speed || 250)) / d, 1);
+            return [lat1 + (lat2 - lat1) * p, lon1 + (lon2 - lon1) * p];
         }
 
-        function renderAirBar(visibleTargets) {
-            const chips = document.getElementById('airChips');
-            const body = document.getElementById('airBody');
-            if (!visibleTargets.length) {
-                chips.innerHTML = '<span class="chip calm" style="background:rgba(34,197,94,0.14);border:1px solid rgba(34,197,94,0.5);color:#86efac;">0 цілей</span>';
-                body.innerHTML = '';
+        function renderDockList(shownTargets) {
+            const list = document.getElementById('targetsList');
+            if (!shownTargets.length) {
+                list.innerHTML = '<div style="color:#94a3b8;font-size:12px;">Цілей наразі немає</div>';
                 return;
             }
-            const counts = {};
-            visibleTargets.forEach(t => {
-                const cfg = THREATS[t.type] || THREATS.unknown_uav;
-                if (!counts[cfg.name]) counts[cfg.name] = { n: 0, g: cfg.group };
-                counts[cfg.name].n += 1;
-            });
-            chips.innerHTML = Object.entries(counts).map(([name, info]) => `<span class="chip ${info.g}">${escapeHtml(name)} • ${info.n}</span>`).join('');
-            body.innerHTML = visibleTargets.map(t => {
-                const cfg = THREATS[t.type] || THREATS.unknown_uav;
-                return `<div class="air-row" onclick="focusTarget('${escapeHtml(t.id)}')"><span style="font-weight:800;color:${cfg.color};">${escapeHtml(cfg.name)} • ${escapeHtml(t.to_name || '')}</span><span style="color:#94a3b8;font-size:11px;">${escapeHtml(t.from_name || '')} → ${escapeHtml(t.to_name || '')}</span></div>`;
+            list.innerHTML = shownTargets.map(t => {
+                const st = THREAT_STYLES[t.type] || THREAT_STYLES.unknown_uav;
+                return `<div class="target-item" onclick="centerOnTarget('${esc(t.id)}')">
+                    <div class="target-item-top"><span style="color:${st.color};">${esc(st.name)}</span><span style="color:#94a3b8;font-size:10.5px;">${esc(t.updated_str || '')}</span></div>
+                    <div class="target-item-sub">${esc(t.from_name)} → ${esc(t.to_name)}</div>
+                </div>`;
             }).join('');
         }
 
-        function focusTarget(id) {
-            const entry = mapMarkers[id];
-            if (entry && entry.marker) { map.setView(entry.marker.getLatLng(), Math.max(map.getZoom(), 11)); entry.marker.openPopup(); }
+        function centerOnTarget(id) {
+            const item = markersMap[id];
+            if (item && item.marker) { map.setView(item.marker.getLatLng(), Math.max(map.getZoom(), 11)); item.marker.openPopup(); }
         }
 
-        function updateMarkersFrame() {
-            const visibleIds = new Set();
-            const visibleTargets = [];
+        function renderTargets() {
+            const activeSet = new Set();
+            const shown = [];
             const nowSec = Date.now() / 1000;
 
-            targetsList.forEach(t => {
-                if (nowSec - (t.updated_at || nowSec) > (t.ttl || 600)) return;
-                if (!activeFilters[t.type]) return;
-                visibleIds.add(t.id);
-                visibleTargets.push(t);
+            rawTargets.forEach(t => {
+                if (!t || !Array.isArray(t.from_coords) || !Array.isArray(t.to_coords)) return;
+                if (nowSec - (t.updated_at || nowSec) > (t.ttl || 900)) return;
+                if (!filterState[t.type]) return;
+                activeSet.add(t.id);
+                shown.push(t);
 
-                const cfg = THREATS[t.type] || THREATS.unknown_uav;
-                const pos = calcPos(t);
-                const hasCourse = (t.from_coords[0] !== t.to_coords[0] || t.from_coords[1] !== t.to_coords[1]);
-                const angle = hasCourse ? calcBearing(t.from_coords[0], t.from_coords[1], t.to_coords[0], t.to_coords[1]) : 0;
-                const tagText = `${cfg.name} • ${t.to_name || ''}`;
+                const st = THREAT_STYLES[t.type] || THREAT_STYLES.unknown_uav;
+                const pos = currentCoords(t);
+                const moves = (t.from_coords[0] !== t.to_coords[0] || t.from_coords[1] !== t.to_coords[1]);
+                const angle = moves ? bearingDeg(t.from_coords[0], t.from_coords[1], t.to_coords[0], t.to_coords[1]) : 0;
+                const label = `${st.name} • ${t.to_name || ''}`;
 
-                if (!mapMarkers[t.id]) {
-                    const html = `<div class="marker-box" style="color:${cfg.color};"><div class="marker-ring"></div><div style="transform:rotate(${angle}deg);">${cfg.svg}</div><div class="marker-tag" style="border-color:${cfg.color};">${escapeHtml(tagText)}</div></div>`;
-                    const icon = L.divIcon({ html, className: '', iconSize: [32, 32], iconAnchor: [16, 16] });
+                if (!markersMap[t.id]) {
+                    const html = `<div class="marker-wrap" style="color:${st.color};"><div class="marker-pulse"></div><div style="transform:rotate(${angle}deg);">${st.svg}</div><div class="marker-caption" style="border-color:${st.color};">${esc(label)}</div></div>`;
+                    const icon = L.divIcon({ html, className: '', iconSize: [30, 30], iconAnchor: [15, 15] });
                     const marker = L.marker(pos, { icon }).addTo(map);
-                    mapMarkers[t.id] = { marker, line: null, dec: null, sig: '' };
+                    markersMap[t.id] = { marker, line: null, dec: null, sig: '' };
                 }
 
-                const entry = mapMarkers[t.id];
+                const entry = markersMap[t.id];
                 entry.marker.setLatLng(pos);
 
                 const sig = `${t.type}|${t.to_name}|${Math.round(angle)}`;
                 if (entry.sig !== sig) {
-                    const html = `<div class="marker-box" style="color:${cfg.color};"><div class="marker-ring"></div><div style="transform:rotate(${angle}deg);">${cfg.svg}</div><div class="marker-tag" style="border-color:${cfg.color};">${escapeHtml(tagText)}</div></div>`;
-                    entry.marker.setIcon(L.divIcon({ html, className: '', iconSize: [32, 32], iconAnchor: [16, 16] }));
+                    const html = `<div class="marker-wrap" style="color:${st.color};"><div class="marker-pulse"></div><div style="transform:rotate(${angle}deg);">${st.svg}</div><div class="marker-caption" style="border-color:${st.color};">${esc(label)}</div></div>`;
+                    entry.marker.setIcon(L.divIcon({ html, className: '', iconSize: [30, 30], iconAnchor: [15, 15] }));
                     entry.sig = sig;
                 }
 
-                const distKm = calcDistanceKm(pos[0], pos[1], t.to_coords[0], t.to_coords[1]);
-                const etaText = hasCourse && distKm > 0.5 ? formatEta(distKm, t.speed || 250) : 'на точці';
-                entry.marker.setPopupContent(`<div class="popup-card"><div class="popup-title" style="color:${cfg.color};">${escapeHtml(cfg.name)}</div><div><b>Звідки:</b> ${escapeHtml(t.from_name)}</div><div><b>Куди:</b> ${escapeHtml(t.to_name)}</div><div><b>Підліт:</b> ${etaText} (${distKm.toFixed(1)} км)</div><div><b>Оновлено:</b> ${escapeHtml(t.updated_str || '')}</div></div>`);
+                const remKm = distKm(pos[0], pos[1], t.to_coords[0], t.to_coords[1]);
+                const eta = moves && remKm > 0.5 ? etaStr(remKm, t.speed || 250) : 'у точці';
+                entry.marker.setPopupContent(`<div class="pop-box"><div class="pop-title" style="color:${st.color};">${esc(st.name)}</div><div><b>Звідки:</b> ${esc(t.from_name)}</div><div><b>Куди:</b> ${esc(t.to_name)}</div><div><b>Підліт:</b> ${eta} (${remKm.toFixed(1)} км)</div><div><b>Час:</b> ${esc(t.updated_str || '')}</div></div>`);
 
                 if (entry.line) map.removeLayer(entry.line);
                 if (entry.dec) map.removeLayer(entry.dec);
 
-                if (hasCourse) {
-                    const line = L.polyline([pos, t.to_coords], { color: cfg.color, weight: 3.5, dashArray: '7, 6', opacity: 0.92 }).addTo(map);
+                if (moves) {
+                    const line = L.polyline([pos, t.to_coords], { color: st.color, weight: 3, dashArray: '6, 6', opacity: 0.9 }).addTo(map);
                     const dec = L.polylineDecorator(line, {
-                        patterns: [{ offset: '100%', repeat: 0, symbol: L.Symbol.arrowHead({ pixelSize: 13, polygon: true, pathOptions: { color: '#ffffff', weight: 1.5, fillColor: cfg.color, fillOpacity: 1 } }) }]
+                        patterns: [{ offset: '100%', repeat: 0, symbol: L.Symbol.arrowHead({ pixelSize: 12, polygon: true, pathOptions: { color: '#ffffff', weight: 1.4, fillColor: st.color, fillOpacity: 1 } }) }]
                     }).addTo(map);
                     entry.line = line;
                     entry.dec = dec;
                 }
             });
 
-            Object.keys(mapMarkers).forEach(id => {
-                if (!visibleIds.has(id)) {
-                    map.removeLayer(mapMarkers[id].marker);
-                    if (mapMarkers[id].line) map.removeLayer(mapMarkers[id].line);
-                    if (mapMarkers[id].dec) map.removeLayer(mapMarkers[id].dec);
-                    delete mapMarkers[id];
+            Object.keys(markersMap).forEach(id => {
+                if (!activeSet.has(id)) {
+                    map.removeLayer(markersMap[id].marker);
+                    if (markersMap[id].line) map.removeLayer(markersMap[id].line);
+                    if (markersMap[id].dec) map.removeLayer(markersMap[id].dec);
+                    delete markersMap[id];
                 }
             });
 
-            const count = visibleTargets.length;
-            const badge = document.getElementById('targetBadge');
-            document.getElementById('targetCountText').textContent = `${count} ${count === 1 ? 'ціль' : (count >= 2 && count <= 4 ? 'цілі' : 'цілей')}`;
-            badge.classList.toggle('calm', count === 0);
-            renderAirBar(visibleTargets);
+            const n = shown.length;
+            const badge = document.getElementById('counterBox');
+            badge.textContent = `${n} ${n === 1 ? 'ціль' : (n >= 2 && n <= 4 ? 'цілі' : 'цілей')}`;
+            badge.classList.toggle('idle', n === 0);
+            renderDockList(shown);
         }
 
-        function renderFeed() {
-            const listEl = document.getElementById('feedList');
-            const badgeEl = document.getElementById('feedCountBadge');
+        function renderFeedDrawer() {
+            const box = document.getElementById('feedContainer');
+            const pill = document.getElementById('feedNum');
             const nowSec = Math.floor(Date.now() / 1000);
-            const fresh = (messagesList || []).filter(m => !m.timestamp || (nowSec - Number(m.timestamp)) <= FEED_TTL_SEC);
-            badgeEl.textContent = String(fresh.length);
-            if (!fresh.length) {
-                listEl.innerHTML = '<div style="color:#94a3b8;font-size:12px;">Очікування повідомлень...</div>';
+            const items = (rawMessages || []).filter(m => !m.timestamp || (nowSec - Number(m.timestamp)) <= FEED_TTL_SEC);
+            pill.textContent = String(items.length);
+            if (!items.length) {
+                box.innerHTML = '<div style="color:#94a3b8;font-size:12px;">Повідомлень поки немає</div>';
                 return;
             }
-            listEl.innerHTML = fresh.map(item => `<div class="feed-card"><div class="feed-top"><span>${escapeHtml(item.channel || 'Очі Всюди')}</span><span>${escapeHtml(item.time_str || '')}</span></div><div>${escapeHtml(item.text || '')}</div></div>`).join('');
+            box.innerHTML = items.map(m => `<div class="msg-card"><div class="msg-meta"><span>${esc(m.channel || 'Канал')}</span><span>${esc(m.time_str || '')}</span></div><div>${esc(m.text || '')}</div></div>`).join('');
         }
 
-        async function loadState() {
-            let localData = null;
+        async function pollState() {
+            let localJson = null;
             try {
-                const res = await fetch('radar_state.json?t=' + Date.now(), { cache: 'no-store' });
-                if (res.ok) localData = await res.json();
+                const r = await fetch('radar_state.json?t=' + Date.now(), { cache: 'no-store' });
+                if (r.ok) localJson = await r.json();
             } catch (e) {}
 
-            let fbRadar = null;
+            let fbJson = null;
             try {
-                const r1 = await fetch(`${FIREBASE_DB}/radar.json?t=${Date.now()}`, { cache: 'no-store' });
-                if (r1.ok) fbRadar = await r1.json();
+                const r = await fetch(`${FIREBASE_DB}/radar.json?t=${Date.now()}`, { cache: 'no-store' });
+                if (r.ok) fbJson = await r.json();
             } catch (e) {}
 
-            const source = (localData && (Array.isArray(localData.targets) || Array.isArray(localData.messages))) ? localData : fbRadar;
-            if (source) {
-                if (Array.isArray(source.targets)) targetsList = source.targets;
-                if (Array.isArray(source.messages)) messagesList = source.messages;
+            const data = (localJson && (Array.isArray(localJson.targets) || Array.isArray(localJson.messages))) ? localJson : fbJson;
+            if (data) {
+                if (Array.isArray(data.targets)) rawTargets = data.targets;
+                if (Array.isArray(data.messages)) rawMessages = data.messages;
             }
-            updateMarkersFrame();
-            renderFeed();
+            renderTargets();
+            renderFeedDrawer();
         }
 
-        setInterval(loadState, 1200);
-        setInterval(updateMarkersFrame, 500);
-        loadState();
+        setInterval(pollState, 1200);
+        setInterval(renderTargets, 500);
+        pollState();
     </script>
 </body>
 </html>
