@@ -49,7 +49,7 @@
             display: flex;
             align-items: center;
             gap: 10px;
-            max-width: calc(100vw - 68px);
+            max-width: calc(100vw - 116px);
             background: rgba(9, 13, 22, 0.94);
             backdrop-filter: blur(8px);
             border: 1px solid rgba(37, 99, 235, 0.55);
@@ -157,7 +157,7 @@
                 align-items: center;
                 gap: 4px;
                 padding: 6px 10px;
-                max-width: calc(100vw - 64px);
+                max-width: calc(100vw - 108px);
                 border-radius: 12px;
             }
             .hud-sep {
@@ -166,6 +166,42 @@
             .brand-wrap {
                 align-items: center;
             }
+        }
+
+        /* КНОПКА УВЕДОМЛЕНИЙ С КАНАЛОВ СЛЕВА ОТ МЕНЮ */
+        .feed-btn {
+            position: fixed;
+            top: 10px;
+            right: 54px;
+            z-index: 1002;
+            height: 38px;
+            padding: 0 10px;
+            border-radius: 10px;
+            background: rgba(9, 13, 22, 0.94);
+            border: 1px solid rgba(37, 99, 235, 0.55);
+            color: #f8fafc;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 12px;
+            font-weight: 700;
+            box-shadow: 0 4px 14px rgba(0, 0, 0, 0.6);
+        }
+
+        .feed-btn.active {
+            border-color: #60a5fa;
+            background: rgba(29, 78, 216, 0.35);
+        }
+
+        .feed-badge {
+            background: rgba(37, 99, 235, 0.35);
+            border: 1px solid rgba(96, 165, 250, 0.5);
+            color: #bfdbfe;
+            border-radius: 999px;
+            padding: 1px 6px;
+            font-size: 11px;
+            font-variant-numeric: tabular-nums;
         }
 
         /* КНОПКА МЕНЮ (ТРИ ПОЛОСКИ) СПРАВА */
@@ -193,6 +229,83 @@
             height: 2px;
             background: #f8fafc;
             border-radius: 2px;
+        }
+
+        /* ПАНЕЛЬ СПИСКА УВЕДОМЛЕНИЙ С КАНАЛОВ */
+        .feed-panel {
+            position: fixed;
+            top: 56px;
+            right: 10px;
+            width: min(340px, calc(100vw - 20px));
+            max-height: calc(100vh - 70px);
+            background: rgba(9, 13, 22, 0.96);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(37, 99, 235, 0.45);
+            border-radius: 12px;
+            z-index: 1001;
+            padding: 12px;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.8);
+            transition: transform 0.2s ease, opacity 0.2s ease;
+        }
+
+        .feed-panel.hidden {
+            transform: translateX(120%);
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .feed-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 8px;
+        }
+
+        .feed-list {
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 7px;
+            max-height: calc(100vh - 135px);
+        }
+
+        .feed-card {
+            background: rgba(15, 23, 42, 0.92);
+            border: 1px solid rgba(148, 163, 184, 0.2);
+            border-radius: 8px;
+            padding: 8px 10px;
+            font-size: 12px;
+            line-height: 1.38;
+        }
+
+        .feed-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 10.5px;
+            color: #93c5fd;
+            font-weight: 700;
+            margin-bottom: 3px;
+        }
+
+        .feed-time {
+            color: #94a3b8;
+            font-weight: 600;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .feed-text {
+            color: #f1f5f9;
+            word-break: break-word;
+        }
+
+        .feed-empty {
+            color: #94a3b8;
+            font-size: 12px;
+            text-align: center;
+            padding: 20px 8px;
         }
 
         /* ВЫДВИЖНОЕ МЕНЮ СПРАВА */
@@ -391,11 +504,26 @@
         </div>
     </div>
 
+    <button class="feed-btn" id="feedBtn" onclick="toggleFeed()" aria-label="Сповіщення з каналів" title="Сповіщення з каналів">
+        <span>Сповіщення</span>
+        <span class="feed-badge" id="feedBadgeCount">0</span>
+    </button>
+
     <button class="menu-btn" onclick="toggleMenu()" aria-label="Меню">
         <span></span>
         <span></span>
         <span></span>
     </button>
+
+    <div class="feed-panel hidden" id="feedPanel">
+        <div class="feed-head">
+            <div class="menu-title" style="margin-bottom:0;">Сповіщення з каналів</div>
+            <span class="feed-time" id="feedSyncStatus">оновлення...</span>
+        </div>
+        <div class="feed-list" id="feedList">
+            <div class="feed-empty">Повідомлень поки немає</div>
+        </div>
+    </div>
 
     <div class="side-menu hidden" id="sideMenu">
         <div class="menu-title">Шар карти</div>
@@ -422,6 +550,8 @@
     <div id="map"></div>
 
     <script>
+        const FIREBASE_DB = "https://pulse-of-the-sky-zaporizhzhia-default-rtdb.europe-west1.firebasedatabase.app";
+
         // Строгие геометрические силуэты (без пинов и мультяшности)
         const THREATS = {
             shahed: { name: "Шахед", color: "#ea580c", svg: `<svg width="24" height="24" viewBox="0 0 24 24"><polygon points="12,2 22,19 12,15 2,19" fill="#ea580c" stroke="#fff" stroke-width="1.2"/></svg>` },
@@ -474,8 +604,22 @@
             renderMarkers();
         }
 
+        function toggleFeed() {
+            const panel = document.getElementById('feedPanel');
+            const menu = document.getElementById('sideMenu');
+            const btn = document.getElementById('feedBtn');
+            menu.classList.add('hidden');
+            panel.classList.toggle('hidden');
+            btn.classList.toggle('active', !panel.classList.contains('hidden'));
+        }
+
         function toggleMenu() {
-            document.getElementById('sideMenu').classList.toggle('hidden');
+            const panel = document.getElementById('feedPanel');
+            const menu = document.getElementById('sideMenu');
+            const btn = document.getElementById('feedBtn');
+            panel.classList.add('hidden');
+            btn.classList.remove('active');
+            menu.classList.toggle('hidden');
         }
 
         renderFilterList();
@@ -491,7 +635,6 @@
         L.control.zoom({ position: 'bottomleft' }).addTo(map);
         map.attributionControl.setPrefix('Пульс неба Запоріжжя');
 
-        // Слои в стиле карт с подписями и масштабированием без обрыва
         const streetLayer = L.tileLayer('https://mt1.google.com/vt/lyrs=m&hl=uk&x={x}&y={y}&z={z}', {
             attribution: 'Пульс неба Запоріжжя',
             maxZoom: 20
@@ -537,7 +680,6 @@
             btn.classList.add('active');
         }
 
-        // Более детальный контур ТОТ по Запорожской, Херсонской областям, Крыму и югу
         const totCoords = [
             [47.545, 35.185], [47.547, 35.331], [47.541, 35.373], [47.524, 35.588],
             [47.445, 35.839], [47.469, 36.021], [47.476, 36.254], [47.358, 36.647],
@@ -568,6 +710,69 @@
 
         let targetsList = [];
         const mapMarkers = {};
+
+        function escapeHtml(str) {
+            return String(str || '').replace(/[&<>"']/g, m => ({
+                '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+            }[m]));
+        }
+
+        function renderFeed(fbEvents = null) {
+            const listEl = document.getElementById('feedList');
+            const badgeEl = document.getElementById('feedBadgeCount');
+            const statusEl = document.getElementById('feedSyncStatus');
+            const items = [];
+
+            if (fbEvents && typeof fbEvents === 'object') {
+                Object.values(fbEvents).forEach(ev => {
+                    if (!ev) return;
+                    const ts = Number(ev.timestamp || 0);
+                    const timeStr = ts
+                        ? new Date(ts * 1000).toLocaleTimeString('uk-UA', { hour: '2-digit', minute: '2-digit', second: '2-digit' })
+                        : '';
+                    const fallbackText = ev.target
+                        ? `${ev.target.name || 'Ціль'}: ${ev.target.from_name || '?'} → ${ev.target.to_name || '?'}`
+                        : '';
+                    items.push({
+                        channel: ev.channel || 'Telegram',
+                        time: timeStr,
+                        text: ev.text || fallbackText,
+                        ts
+                    });
+                });
+            }
+
+            if (items.length === 0 && Array.isArray(targetsList) && targetsList.length > 0) {
+                targetsList.forEach((t, idx) => {
+                    items.push({
+                        channel: 'Радар',
+                        time: t.updated_str || '',
+                        text: `${t.name || 'Ціль'}: ${t.from_name || '?'} → ${t.to_name || '?'}`,
+                        ts: Number(t.updated_at || idx)
+                    });
+                });
+            }
+
+            items.sort((a, b) => b.ts - a.ts);
+            const top = items.slice(0, 40);
+            badgeEl.textContent = String(top.length);
+            statusEl.textContent = new Date().toLocaleTimeString('uk-UA');
+
+            if (!top.length) {
+                listEl.innerHTML = '<div class="feed-empty">Повідомлень поки немає</div>';
+                return;
+            }
+
+            listEl.innerHTML = top.map(item => `
+                <div class="feed-card">
+                    <div class="feed-top">
+                        <span>${escapeHtml(item.channel)}</span>
+                        <span class="feed-time">${escapeHtml(item.time)}</span>
+                    </div>
+                    <div class="feed-text">${escapeHtml(item.text)}</div>
+                </div>
+            `).join('');
+        }
 
         function calcBearing(lat1, lon1, lat2, lon2) {
             const toRad = d => d * Math.PI / 180;
@@ -631,10 +836,10 @@
                 const popupHtml = `
                     <div class="popup-card">
                         <div class="popup-title">${cfg.name}</div>
-                        <div><b>Звідки:</b> ${t.from_name}</div>
-                        <div><b>Курс куди:</b> ${t.to_name}</div>
+                        <div><b>Звідки:</b> ${escapeHtml(t.from_name)}</div>
+                        <div><b>Курс куди:</b> ${escapeHtml(t.to_name)}</div>
                         <div><b>Швидкість:</b> ~${t.speed || 250} км/год</div>
-                        <div><b>Оновлено:</b> ${t.updated_str || 'щойно'}</div>
+                        <div><b>Оновлено:</b> ${escapeHtml(t.updated_str || 'щойно')}</div>
                     </div>
                 `;
 
@@ -696,13 +901,35 @@
         }
 
         async function loadState() {
+            let localData = null;
             try {
-                const res = await fetch('radar_state.json?t=' + Date.now());
-                if (res.ok) {
-                    const data = await res.json();
-                    targetsList = data.targets || [];
-                }
+                const res = await fetch('radar_state.json?t=' + Date.now(), { cache: 'no-store' });
+                if (res.ok) localData = await res.json();
             } catch (e) {}
+
+            let fbRadar = null;
+            let fbTargets = null;
+            try {
+                const [r1, r2] = await Promise.all([
+                    fetch(`${FIREBASE_DB}/radar.json?t=${Date.now()}`, { cache: 'no-store' }),
+                    fetch(`${FIREBASE_DB}/targets.json?orderBy="$key"&limitToLast=30&t=${Date.now()}`, { cache: 'no-store' })
+                ]);
+                if (r1.ok) fbRadar = await r1.json();
+                if (r2.ok) fbTargets = await r2.json();
+            } catch (e) {}
+
+            if (localData && Array.isArray(localData.targets) && localData.targets.length > 0) {
+                targetsList = localData.targets;
+            } else if (fbRadar && Array.isArray(fbRadar.targets) && fbRadar.targets.length > 0) {
+                targetsList = fbRadar.targets;
+            } else if (localData && Array.isArray(localData.targets)) {
+                targetsList = localData.targets;
+            } else if (fbRadar && Array.isArray(fbRadar.targets)) {
+                targetsList = fbRadar.targets;
+            }
+
+            renderMarkers();
+            renderFeed(fbTargets);
         }
 
         setInterval(renderMarkers, 1000);
