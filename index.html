@@ -52,7 +52,6 @@
             border-left: 1px solid rgba(239, 68, 68, 0.25) !important;
         }
 
-        /* Верхня центральна панель каналу */
         .top-hud {
             position: fixed;
             top: 12px;
@@ -161,7 +160,6 @@
             to { opacity: 1; }
         }
 
-        /* Правий верхній стек кнопок: три полосочки, під ними — значок повідомлень і лінійка */
         .right-dock {
             position: fixed;
             top: 12px;
@@ -231,13 +229,12 @@
             justify-content: center;
         }
 
-        /* Висувна зведена панель зліва («Що зараз у повітрі») */
         .air-drawer {
             position: fixed;
             left: 12px;
             bottom: 44px;
             z-index: 1000;
-            width: min(320px, calc(100vw - 24px));
+            width: min(325px, calc(100vw - 24px));
             background: var(--bg-panel);
             backdrop-filter: blur(14px);
             border: 1px solid var(--border-red);
@@ -382,13 +379,12 @@
             background: rgba(153, 27, 27, 0.45);
         }
 
-        /* Безкінечна багатоточкова лінійка */
         .ruler-panel {
             position: fixed;
             left: 12px;
             top: 62px;
             z-index: 1001;
-            width: min(310px, calc(100vw - 24px));
+            width: min(315px, calc(100vw - 24px));
             background: var(--bg-panel);
             backdrop-filter: blur(14px);
             border: 1px solid var(--border-red);
@@ -434,12 +430,11 @@
             cursor: pointer;
         }
 
-        /* Бічні панелі: Чат сповіщень та Налаштування (три полосочки) */
         .side-drawer {
             position: fixed;
             top: 12px;
             right: 64px;
-            width: min(345px, calc(100vw - 78px));
+            width: min(350px, calc(100vw - 78px));
             max-height: calc(100vh - 28px);
             background: var(--bg-panel);
             backdrop-filter: blur(16px);
@@ -562,7 +557,6 @@
             cursor: pointer;
         }
 
-        /* Деталізовані маркери цілей */
         .marker-box {
             position: relative;
             display: flex;
@@ -603,7 +597,7 @@
 
         .marker-tag {
             position: absolute;
-            top: 34px;
+            top: 35px;
             background: rgba(11, 8, 10, 0.93);
             border: 1px solid rgba(255, 255, 255, 0.18);
             color: #f8fafc;
@@ -642,7 +636,6 @@
 </head>
 <body>
 
-    <!-- Верхня панель зі значком каналу, назвою, часом і лічильником -->
     <div class="top-hud">
         <div class="channel-logo" title="Пульс неба Запоріжжя">
             <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
@@ -653,7 +646,7 @@
         </div>
         <div class="brand-wrap">
             <div class="brand-main">Пульс неба Запоріжжя</div>
-            <div class="brand-sub">Оперативний моніторинг неба</div>
+            <div class="brand-sub">Канал: Очі всюду</div>
         </div>
         <div class="hud-sep"></div>
         <div class="hud-clock" id="liveClock">00:00:00</div>
@@ -663,13 +656,12 @@
         </div>
     </div>
 
-    <!-- Три полосочки зверху праворуч, а під ними — значок повідомлень і лінійка -->
     <div class="right-dock">
         <button class="dock-btn" id="menuBtn" onclick="toggleMenu()" title="Меню та шари">
             <div class="hamburger-lines"><span></span><span></span><span></span></div>
         </button>
 
-        <button class="dock-btn" id="feedBtn" onclick="toggleFeed()" title="Повідомлення з каналів">
+        <button class="dock-btn" id="feedBtn" onclick="toggleFeed()" title="Повідомлення Очі всюду">
             <span class="msg-counter-pill" id="feedCountBadge">0</span>
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
@@ -684,7 +676,6 @@
         </button>
     </div>
 
-    <!-- Панель безкінечної лінійки -->
     <div class="ruler-panel hidden" id="rulerPanel">
         <div class="menu-title">Безкінечна лінійка маршруту</div>
         <select class="ruler-select" id="rulerSpeedSelect" onchange="updateRulerStats()">
@@ -703,7 +694,6 @@
         </div>
     </div>
 
-    <!-- Висувна зведена панель активних цілей -->
     <div class="air-drawer" id="airDrawer">
         <button class="air-drawer-toggle" id="drawerToggleBtn" onclick="toggleAirDrawer()" title="Сховати / показати">◀</button>
         <div class="air-header">
@@ -718,13 +708,11 @@
         </div>
     </div>
 
-    <!-- Чат сповіщень з Telegram-каналів -->
     <div class="side-drawer hidden" id="feedPanel">
-        <div class="menu-title">Чат повідомлень (Очі всюди / Гнила черешня)</div>
+        <div class="menu-title">Повідомлення • Очі всюду</div>
         <div id="feedList"><div class="air-item-sub">Очікування нових повідомлень...</div></div>
     </div>
 
-    <!-- Меню три полосочки -->
     <div class="side-drawer hidden" id="sideMenu">
         <div class="menu-title">Тип карти</div>
         <div class="layer-grid">
@@ -751,11 +739,8 @@
 
     <script>
         const FIREBASE_DB = "https://pulse-of-the-sky-zaporizhzhia-default-rtdb.europe-west1.firebasedatabase.app";
-        const FEED_TTL_SEC = 900;
+        const FEED_TTL_SEC = 1200;
 
-        // Реалістичні деталізовані SVG-іконки:
-        // Жовта палітра (#facc15) — Шахеди та гвинтові/розвідувальні БПЛА
-        // Червона палітра (#ef4444) — Реактивні БПЛА, авіація, КАБи, ракети
         const THREATS = {
             shahed: {
                 name: "Шахед",
@@ -931,16 +916,6 @@
                     <circle cx="16" cy="16" r="13.5" fill="rgba(239,68,68,0.2)" stroke="#ef4444" stroke-width="1.4"/>
                     <polygon points="16,5 19,12 27,12 20.5,17 23,25 16,20 9,25 11.5,17 5,12 13,12" fill="#ef4444" stroke="#ffffff" stroke-width="1"/>
                 </svg>`
-            },
-            target: {
-                name: "Повітряна ціль",
-                group: "red",
-                color: "#ef4444",
-                svg: `<svg width="28" height="28" viewBox="0 0 32 32">
-                    <circle cx="16" cy="16" r="13.5" fill="rgba(239,68,68,0.2)" stroke="#ef4444" stroke-width="1.4"/>
-                    <circle cx="16" cy="16" r="6.5" fill="none" stroke="#ffffff" stroke-width="1.5"/>
-                    <circle cx="16" cy="16" r="2.5" fill="#ef4444"/>
-                </svg>`
             }
         };
 
@@ -1001,11 +976,10 @@
 
         renderFilterList();
 
-        const map = L.map('map', { center: [47.8388, 35.1396], zoom: 9, minZoom: 2, maxZoom: 18, zoomControl: false });
+        const map = L.map('map', { center: [47.8388, 35.1396], zoom: 10, minZoom: 2, maxZoom: 18, zoomControl: false });
         L.control.zoom({ position: 'bottomright' }).addTo(map);
         map.attributionControl.setPrefix('Пульс неба Запоріжжя');
 
-        // Шари карти: Супутник, Карта, Рельєф Google (lyrs=p), Чорний радар з підписами міст
         const satelliteLayer = L.tileLayer('https://mt1.google.com/vt/lyrs=y&hl=uk&x={x}&y={y}&z={z}', { maxZoom: 20 });
         const streetLayer = L.tileLayer('https://mt1.google.com/vt/lyrs=m&hl=uk&x={x}&y={y}&z={z}', { maxZoom: 20 });
         const terrainLayer = L.tileLayer('https://mt1.google.com/vt/lyrs=p&hl=uk&x={x}&y={y}&z={z}', { maxZoom: 20 });
@@ -1022,7 +996,6 @@
             if (name === 'satellite') {
                 pane.style.filter = 'brightness(0.76) contrast(1.14) saturate(0.85)';
             } else if (name === 'radar') {
-                // Чисто чорний радарний фон із чіткими назвами міст і доріг
                 pane.style.filter = 'invert(100%) hue-rotate(180deg) brightness(0.86) contrast(1.25) saturate(0.2)';
             } else if (name === 'terrain') {
                 pane.style.filter = 'brightness(0.92) contrast(1.08)';
@@ -1046,33 +1019,35 @@
             setLayer(layerOrder[idx]);
         }
 
-        // Деталізована лінія фронту / ТОТ (в стилі DeepStateMap по реальних рубежах)
+        // Деталізована лінія фронту (Запорізький / Оріхівський / Гуляйпільський / Василівський напрямки + ТОТ)
         const deepStateFrontCoords = [
-            [47.556, 35.165], [47.548, 35.242], [47.542, 35.335], [47.532, 35.388],
-            [47.508, 35.448], [47.498, 35.535], [47.482, 35.642], [47.456, 35.752],
-            [47.432, 35.838], [47.428, 35.925], [47.448, 36.028], [47.472, 36.145],
-            [47.492, 36.268], [47.535, 36.385], [47.588, 36.525], [47.645, 36.685],
-            [47.715, 36.855], [47.768, 37.045], [47.785, 37.245], [47.762, 37.465],
-            [47.690, 37.680], [47.450, 37.820], [47.120, 37.620], [46.750, 36.850],
+            [47.558, 35.162], [47.549, 35.228], [47.544, 35.285], [47.541, 35.338],
+            [47.532, 35.378], [47.515, 35.415], [47.506, 35.458], [47.499, 35.518],
+            [47.492, 35.578], [47.478, 35.645], [47.462, 35.712], [47.448, 35.785],
+            [47.434, 35.838], [47.424, 35.895], [47.429, 35.955], [47.446, 36.018],
+            [47.468, 36.088], [47.488, 36.165], [47.518, 36.245], [47.558, 36.328],
+            [47.605, 36.415], [47.652, 36.512], [47.698, 36.618], [47.742, 36.735],
+            [47.778, 36.865], [47.792, 37.025], [47.775, 37.215], [47.745, 37.435],
+            [47.680, 37.680], [47.450, 37.820], [47.120, 37.620], [46.750, 36.850],
             [46.320, 35.450], [46.050, 35.020], [45.350, 36.620], [44.450, 34.150],
             [44.580, 33.420], [45.350, 32.520], [46.120, 32.350], [46.520, 32.320],
             [46.635, 32.620], [46.665, 32.920], [46.720, 33.240], [46.845, 33.420],
             [47.065, 33.580], [47.285, 33.780], [47.435, 34.120], [47.485, 34.480],
             [47.498, 34.675], [47.435, 34.865], [47.382, 34.995], [47.445, 35.265],
-            [47.512, 35.225]
+            [47.515, 35.218]
         ];
 
         const frontlinePolygon = L.polygon(deepStateFrontCoords, {
             color: '#ef4444',
-            weight: 2.4,
+            weight: 2,
             fillColor: '#991b1b',
-            fillOpacity: 0.24
+            fillOpacity: 0.22
         }).bindPopup('<div class="popup-card"><div class="popup-title" style="color:#ef4444;">Лінія фронту / ТОТ</div>Тимчасово окуповані території</div>').addTo(map);
 
-        const frontlineEdge = L.polyline(deepStateFrontCoords.slice(0, 21), {
-            color: '#ff2a4b',
-            weight: 3.2,
-            opacity: 0.95
+        const frontlineEdge = L.polyline(deepStateFrontCoords.slice(0, 26), {
+            color: '#ff2442',
+            weight: 3.5,
+            opacity: 0.96
         }).addTo(map);
 
         function toggleFrontline(enabled) {
@@ -1085,7 +1060,6 @@
             }
         }
 
-        // Безкінечна багатоточкова лінійка (А -> Б -> В -> Г...)
         let rulerActive = false;
         let rulerPoints = [];
         let rulerLayer = L.layerGroup().addTo(map);
@@ -1135,7 +1109,7 @@
                 return;
             }
             if (rulerPoints.length === 1) {
-                infoEl.innerHTML = `Точка 1 встановлена. Клікніть далі по маршруту (точок може бути скільки завгодно).`;
+                infoEl.innerHTML = `Точка 1 встановлена. Клікніть далі по маршруту.`;
                 return;
             }
             let totalKm = 0;
@@ -1148,7 +1122,7 @@
                 rulerPoints[rulerPoints.length - 1].lat,
                 rulerPoints[rulerPoints.length - 1].lng
             );
-            infoEl.innerHTML = `<b>Точок у маршруті:</b> ${rulerPoints.length}<br><b>Останній відрізок:</b> ${lastSegKm.toFixed(1)} км<br><b>Загальна дистанція:</b> ${totalKm.toFixed(1)} км<br><b>Час підльоту (~${speed} км/год):</b> <span style="color:#fde047;font-weight:800;">${formatEta(totalKm, speed)}</span>`;
+            infoEl.innerHTML = `<b>Точок:</b> ${rulerPoints.length}<br><b>Останній відрізок:</b> ${lastSegKm.toFixed(1)} км<br><b>Загальна дистанція:</b> ${totalKm.toFixed(1)} км<br><b>Підліт (~${speed} км/год):</b> <span style="color:#fde047;font-weight:800;">${formatEta(totalKm, speed)}</span>`;
         }
 
         function undoRulerPoint() {
@@ -1216,10 +1190,9 @@
                 return;
             }
 
-            // Групування по типах (що саме зараз летить)
             const countsByType = {};
             visibleTargets.forEach(t => {
-                const cfg = THREATS[t.type] || THREATS.target;
+                const cfg = THREATS[t.type] || THREATS.unknown_uav;
                 if (!countsByType[cfg.name]) countsByType[cfg.name] = { count: 0, group: cfg.group };
                 countsByType[cfg.name].count += 1;
             });
@@ -1229,9 +1202,9 @@
             }).join('');
 
             box.innerHTML = visibleTargets.map(t => {
-                const cfg = THREATS[t.type] || THREATS.target;
+                const cfg = THREATS[t.type] || THREATS.unknown_uav;
                 const dist = calcDistanceKm(t.from_coords[0], t.from_coords[1], t.to_coords[0], t.to_coords[1]);
-                const eta = dist > 0.5 ? formatEta(dist, t.speed || 250) : (t.orbiting ? 'кружляє' : 'на точці');
+                const eta = dist > 0.5 ? formatEta(dist, t.speed || 250) : (t.orbiting ? 'маневрує / кружляє' : 'на точці');
                 const cls = cfg.group === 'yellow' ? 'air-item yellow-item' : 'air-item';
                 return `<div class="${cls}" onclick="focusTarget('${escapeHtml(t.id)}')"><div class="air-item-name" style="color:${cfg.color};">${escapeHtml(cfg.name)} • ${escapeHtml(t.to_name || '')}</div><div class="air-item-sub">${escapeHtml(t.from_name || '')} → ${escapeHtml(t.to_name || '')} (${eta})</div></div>`;
             }).join('');
@@ -1240,7 +1213,7 @@
         function focusTarget(id) {
             const entry = mapMarkers[id];
             if (entry && entry.marker) {
-                map.setView(entry.marker.getLatLng(), Math.max(map.getZoom(), 10));
+                map.setView(entry.marker.getLatLng(), Math.max(map.getZoom(), 11));
                 entry.marker.openPopup();
             }
         }
@@ -1248,7 +1221,7 @@
         function fitAllTargets() {
             const coords = Object.values(mapMarkers).map(m => m.marker.getLatLng());
             if (coords.length > 0) map.fitBounds(L.latLngBounds(coords).pad(0.25));
-            else map.setView([47.8388, 35.1396], 9);
+            else map.setView([47.8388, 35.1396], 10);
         }
 
         function updateMarkersFrame() {
@@ -1257,21 +1230,21 @@
             const nowSec = Date.now() / 1000;
 
             targetsList.forEach(t => {
-                if (nowSec - (t.updated_at || nowSec) > (t.ttl || 900)) return;
+                if (nowSec - (t.updated_at || nowSec) > (t.ttl || 600)) return;
                 if (!activeFilters[t.type]) return;
                 visibleIds.add(t.id);
                 visibleTargets.push(t);
 
-                const cfg = THREATS[t.type] || THREATS.target;
+                const cfg = THREATS[t.type] || THREATS.unknown_uav;
                 const pos = calcPos(t);
                 const hasCourse = (t.from_coords[0] !== t.to_coords[0] || t.from_coords[1] !== t.to_coords[1]);
                 const angle = hasCourse ? calcBearing(t.from_coords[0], t.from_coords[1], t.to_coords[0], t.to_coords[1]) : 0;
                 const distKm = calcDistanceKm(pos[0], pos[1], t.to_coords[0], t.to_coords[1]);
-                const etaText = hasCourse && distKm > 0.5 ? formatEta(distKm, t.speed || 250) : '—';
+                const etaText = hasCourse && distKm > 0.5 ? formatEta(distKm, t.speed || 250) : 'на точці';
 
                 if (!mapMarkers[t.id]) {
                     const orbitHtml = t.orbiting ? '<div class="orbit-arc"></div>' : '';
-                    const tagSuffix = t.orbiting ? ' (кружляє)' : (hasCourse ? ' → ' + t.to_name : '');
+                    const tagSuffix = t.orbiting ? ' (маневр)' : (hasCourse ? ' → ' + t.to_name : ' • ' + t.to_name);
                     const html = `<div class="marker-box" style="color:${cfg.color};"><div class="marker-ring"></div>${orbitHtml}<div class="rot-icon" style="transform:rotate(${angle}deg);">${cfg.svg}</div><div class="marker-tag" style="border-color:${cfg.color};">${escapeHtml(cfg.name + tagSuffix)}</div></div>`;
                     const icon = L.divIcon({ html, className: '', iconSize: [32, 32], iconAnchor: [16, 16] });
                     const marker = L.marker(pos, { icon }).addTo(map);
@@ -1284,13 +1257,13 @@
                 const sig = `${t.type}|${t.to_name}|${t.orbiting}|${Math.round(angle)}`;
                 if (entry.sig !== sig) {
                     const orbitHtml = t.orbiting ? '<div class="orbit-arc"></div>' : '';
-                    const tagSuffix = t.orbiting ? ' (кружляє)' : (hasCourse ? ' → ' + t.to_name : '');
+                    const tagSuffix = t.orbiting ? ' (маневр)' : (hasCourse ? ' → ' + t.to_name : ' • ' + t.to_name);
                     const html = `<div class="marker-box" style="color:${cfg.color};"><div class="marker-ring"></div>${orbitHtml}<div class="rot-icon" style="transform:rotate(${angle}deg);">${cfg.svg}</div><div class="marker-tag" style="border-color:${cfg.color};">${escapeHtml(cfg.name + tagSuffix)}</div></div>`;
                     entry.marker.setIcon(L.divIcon({ html, className: '', iconSize: [32, 32], iconAnchor: [16, 16] }));
                     entry.sig = sig;
                 }
 
-                const popupHtml = `<div class="popup-card"><div class="popup-title" style="color:${cfg.color};">${escapeHtml(cfg.name)}${t.orbiting ? ' • кружляє' : ''}</div><div><b>Звідки:</b> ${escapeHtml(t.from_name)}</div><div><b>Курс куди:</b> ${escapeHtml(t.to_name)}</div><div><b>Швидкість:</b> ~${t.speed || 250} км/год</div><div><b>Залишилось:</b> ${etaText} (${distKm.toFixed(1)} км)</div><div><b>Оновлено:</b> ${escapeHtml(t.updated_str || 'щойно')}</div></div>`;
+                const popupHtml = `<div class="popup-card"><div class="popup-title" style="color:${cfg.color};">${escapeHtml(cfg.name)}${t.orbiting ? ' • маневрує' : ''}</div><div><b>Звідки:</b> ${escapeHtml(t.from_name)}</div><div><b>Курс куди:</b> ${escapeHtml(t.to_name)}</div><div><b>Швидкість:</b> ~${t.speed || 250} км/год</div><div><b>Залишилось:</b> ${etaText} (${distKm.toFixed(1)} км)</div><div><b>Оновлено:</b> ${escapeHtml(t.updated_str || 'щойно')}</div></div>`;
                 entry.marker.setPopupContent(popupHtml);
 
                 if (entry.line) map.removeLayer(entry.line);
@@ -1343,7 +1316,7 @@
                 return;
             }
 
-            listEl.innerHTML = fresh.map(item => `<div class="feed-card"><div class="feed-top"><span>${escapeHtml(item.channel || 'Telegram')}</span><span>${escapeHtml(item.time_str || '')}</span></div><div>${escapeHtml(item.text || '')}</div></div>`).join('');
+            listEl.innerHTML = fresh.map(item => `<div class="feed-card"><div class="feed-top"><span>${escapeHtml(item.channel || 'Очі всюду')}</span><span>${escapeHtml(item.time_str || '')}</span></div><div>${escapeHtml(item.text || '')}</div></div>`).join('');
         }
 
         async function loadState() {
@@ -1372,7 +1345,6 @@
             renderFeed();
         }
 
-        // Плавна 60 FPS анімація руху цілей по маршруту
         function animationLoop() {
             if (targetsList.length > 0) {
                 updateMarkersFrame();
