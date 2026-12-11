@@ -14,13 +14,13 @@
             box-sizing: border-box;
             margin: 0;
             padding: 0;
-            font-family: 'Segoe UI', Roboto, Arial, sans-serif;
+            font-family: 'Inter', 'Segoe UI', Roboto, Arial, sans-serif;
         }
 
         html, body {
             width: 100%;
             height: 100%;
-            background: #090608;
+            background: #080507;
             overflow: hidden;
             color: #f8fafc;
         }
@@ -32,37 +32,40 @@
         }
 
         .leaflet-control-attribution {
-            background: rgba(14, 7, 10, 0.88) !important;
+            background: rgba(13, 7, 10, 0.85) !important;
             color: #fca5a5 !important;
             font-size: 10px !important;
-            padding: 2px 7px !important;
-            border-radius: 6px 0 0 0 !important;
+            padding: 2px 8px !important;
+            border-radius: 8px 0 0 0 !important;
+            border-top: 1px solid rgba(239, 68, 68, 0.25) !important;
+            border-left: 1px solid rgba(239, 68, 68, 0.25) !important;
         }
 
+        /* Верхняя плашка */
         .top-hud {
             position: fixed;
-            top: 10px;
+            top: 12px;
             left: 50%;
             transform: translateX(-50%);
             z-index: 1000;
             display: flex;
             align-items: center;
-            gap: 10px;
-            max-width: calc(100vw - 175px);
-            background: rgba(15, 7, 10, 0.94);
-            backdrop-filter: blur(8px);
-            border: 1px solid rgba(220, 38, 38, 0.55);
-            box-shadow: 0 6px 24px rgba(0, 0, 0, 0.72), 0 0 16px rgba(185, 28, 28, 0.28);
-            padding: 6px 12px;
-            border-radius: 14px;
+            gap: 12px;
+            max-width: calc(100vw - 220px);
+            background: rgba(16, 8, 12, 0.88);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(239, 68, 68, 0.42);
+            box-shadow: 0 8px 28px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+            padding: 7px 14px;
+            border-radius: 16px;
         }
 
         .radar-emblem {
-            width: 30px;
-            height: 30px;
-            border-radius: 9px;
-            background: linear-gradient(145deg, #0b0507 0%, #3b0a12 100%);
-            border: 1px solid #dc2626;
+            width: 32px;
+            height: 32px;
+            border-radius: 10px;
+            background: radial-gradient(circle at 30% 30%, #450a14, #120508);
+            border: 1px solid rgba(248, 113, 113, 0.55);
             display: flex;
             align-items: center;
             justify-content: center;
@@ -70,51 +73,53 @@
         }
 
         .brand-wrap { display: flex; flex-direction: column; min-width: 0; }
-        .brand-main { font-size: clamp(12px, 2.2vw, 15px); font-weight: 800; color: #fff; line-height: 1.15; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-        .brand-sub { font-size: clamp(9px, 1.5vw, 11px); font-weight: 600; color: #f87171; line-height: 1.15; white-space: nowrap; }
-        .hud-sep { width: 1px; height: 22px; background: rgba(248, 113, 113, 0.25); flex-shrink: 0; }
-        .hud-meta { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
-        .hud-clock { font-size: clamp(11px, 1.8vw, 13px); font-weight: 700; color: #e2e8f0; font-variant-numeric: tabular-nums; }
+        .brand-main { font-size: clamp(13px, 2vw, 15px); font-weight: 800; color: #ffffff; letter-spacing: 0.2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .brand-sub { font-size: clamp(10px, 1.4vw, 11px); font-weight: 600; color: #f87171; white-space: nowrap; }
+        .hud-sep { width: 1px; height: 24px; background: rgba(248, 113, 113, 0.22); flex-shrink: 0; }
+        .hud-meta { display: flex; align-items: center; gap: 9px; flex-shrink: 0; }
+        .hud-clock { font-size: clamp(11px, 1.7vw, 13px); font-weight: 700; color: #e2e8f0; font-variant-numeric: tabular-nums; }
 
         .target-badge {
             display: inline-flex;
             align-items: center;
-            gap: 5px;
-            padding: 4px 10px;
+            gap: 6px;
+            padding: 4px 11px;
             border-radius: 999px;
-            font-size: clamp(11px, 1.8vw, 13px);
+            font-size: clamp(11px, 1.7vw, 12.5px);
             font-weight: 800;
-            background: rgba(22, 163, 74, 0.2);
-            border: 1px solid #22c55e;
+            background: rgba(22, 163, 74, 0.16);
+            border: 1px solid rgba(34, 197, 94, 0.65);
             color: #86efac;
             white-space: nowrap;
         }
 
         .target-badge.alert {
-            background: rgba(185, 28, 28, 0.32);
-            border: 1px solid #ef4444;
-            color: #fca5a5;
+            background: rgba(220, 38, 38, 0.25);
+            border: 1px solid rgba(248, 113, 113, 0.85);
+            color: #fecaca;
         }
 
         .status-led { width: 7px; height: 7px; border-radius: 50%; background: #22c55e; flex-shrink: 0; }
-        .target-badge.alert .status-led { background: #ef4444; box-shadow: 0 0 8px #ef4444; }
+        .target-badge.alert .status-led { background: #ef4444; box-shadow: 0 0 10px #ef4444; }
 
+        /* Кнопки справа сверху */
         .top-actions {
             position: fixed;
-            top: 10px;
-            right: 10px;
+            top: 12px;
+            right: 12px;
             z-index: 1002;
             display: flex;
             align-items: center;
-            gap: 6px;
+            gap: 7px;
         }
 
         .action-btn {
             height: 38px;
-            padding: 0 11px;
-            border-radius: 10px;
-            background: rgba(15, 7, 10, 0.94);
-            border: 1px solid rgba(220, 38, 38, 0.55);
+            padding: 0 12px;
+            border-radius: 12px;
+            background: rgba(16, 8, 12, 0.88);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(239, 68, 68, 0.42);
             color: #f8fafc;
             cursor: pointer;
             display: inline-flex;
@@ -123,116 +128,138 @@
             gap: 6px;
             font-size: 12px;
             font-weight: 700;
-            box-shadow: 0 4px 14px rgba(0, 0, 0, 0.65);
+            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.55);
+            transition: all 0.15s ease;
         }
 
-        .action-btn.active { background: rgba(185, 28, 28, 0.45); border-color: #f87171; color: #fecaca; }
+        .action-btn:hover, .action-btn.active {
+            background: rgba(185, 28, 28, 0.38);
+            border-color: #f87171;
+            color: #ffffff;
+        }
+
+        .badge-num {
+            background: rgba(239, 68, 68, 0.3);
+            border: 1px solid rgba(248, 113, 113, 0.5);
+            color: #fecaca;
+            padding: 1px 6px;
+            border-radius: 999px;
+            font-size: 11px;
+        }
 
         .menu-btn {
             width: 38px;
             height: 38px;
-            border-radius: 10px;
-            background: rgba(15, 7, 10, 0.94);
-            border: 1px solid rgba(220, 38, 38, 0.55);
+            border-radius: 12px;
+            background: rgba(16, 8, 12, 0.88);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(239, 68, 68, 0.42);
             cursor: pointer;
             display: flex;
             flex-direction: column;
             align-items: center;
             justify-content: center;
             gap: 4px;
+            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.55);
         }
 
         .menu-btn span { width: 17px; height: 2px; background: #f8fafc; border-radius: 2px; }
 
+        /* Блок «Зараз у повітрі» */
         .air-box {
             position: fixed;
-            left: 10px;
-            bottom: 42px;
+            left: 12px;
+            bottom: 44px;
             z-index: 1000;
-            width: min(295px, calc(100vw - 20px));
-            background: rgba(15, 7, 10, 0.93);
-            backdrop-filter: blur(10px);
-            border: 1px solid rgba(220, 38, 38, 0.45);
-            border-radius: 12px;
-            padding: 10px;
-            box-shadow: 0 10px 28px rgba(0, 0, 0, 0.72);
+            width: min(300px, calc(100vw - 24px));
+            background: rgba(16, 8, 12, 0.88);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(239, 68, 68, 0.38);
+            border-radius: 15px;
+            padding: 11px;
+            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.65);
         }
 
         .air-box.collapsed .air-items, .air-box.collapsed .air-footer { display: none; }
         .air-header { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-bottom: 8px; }
-        .air-title { font-size: 13px; font-weight: 800; color: #fff; }
-        .alarm-pill { font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 999px; background: rgba(185, 28, 28, 0.3); border: 1px solid rgba(239, 68, 68, 0.6); color: #fca5a5; }
-        .collapse-mini { background: transparent; border: 1px solid rgba(248, 113, 113, 0.35); color: #fca5a5; border-radius: 6px; padding: 1px 6px; font-size: 11px; cursor: pointer; }
-        .air-items { display: flex; flex-direction: column; gap: 6px; max-height: 170px; overflow-y: auto; margin-bottom: 8px; }
-        .air-item { background: rgba(34, 12, 18, 0.85); border-left: 3px solid #ef4444; border-radius: 7px; padding: 6px 8px; font-size: 11.5px; cursor: pointer; }
-        .air-item:hover { background: rgba(56, 16, 26, 0.95); }
+        .air-title { font-size: 13px; font-weight: 800; color: #ffffff; }
+        .alarm-pill { font-size: 11px; font-weight: 700; padding: 2px 9px; border-radius: 999px; background: rgba(185, 28, 28, 0.28); border: 1px solid rgba(248, 113, 113, 0.5); color: #fecaca; }
+        .collapse-mini { background: rgba(255, 255, 255, 0.04); border: 1px solid rgba(248, 113, 113, 0.3); color: #fca5a5; border-radius: 7px; padding: 1px 7px; font-size: 11px; cursor: pointer; }
+        .air-items { display: flex; flex-direction: column; gap: 6px; max-height: 175px; overflow-y: auto; margin-bottom: 8px; }
+        .air-item { background: rgba(38, 14, 21, 0.78); border: 1px solid rgba(239, 68, 68, 0.22); border-left: 3px solid #ef4444; border-radius: 9px; padding: 7px 9px; font-size: 11.5px; cursor: pointer; transition: background 0.15s; }
+        .air-item:hover { background: rgba(62, 18, 30, 0.92); }
         .air-item-name { font-weight: 800; color: #fecaca; }
-        .air-item-sub { color: #cbd5e1; font-size: 11px; }
-        .air-footer { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; }
-        .air-footer button { background: rgba(38, 13, 20, 0.92); border: 1px solid rgba(220, 38, 38, 0.45); color: #fee2e2; border-radius: 7px; padding: 5px 4px; font-size: 11px; font-weight: 700; cursor: pointer; }
+        .air-item-sub { color: #cbd5e1; font-size: 11px; margin-top: 2px; }
+        .air-footer { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+        .air-footer button { background: rgba(38, 14, 21, 0.88); border: 1px solid rgba(239, 68, 68, 0.35); color: #fee2e2; border-radius: 9px; padding: 6px 4px; font-size: 11px; font-weight: 700; cursor: pointer; }
+        .air-footer button:hover { background: rgba(153, 27, 27, 0.45); }
 
+        /* Измеритель дистанции */
         .ruler-panel {
             position: fixed;
-            left: 10px;
-            top: 58px;
+            left: 12px;
+            top: 60px;
             z-index: 1001;
-            width: min(295px, calc(100vw - 20px));
-            background: rgba(15, 7, 10, 0.95);
-            border: 1px solid rgba(220, 38, 38, 0.55);
-            border-radius: 12px;
-            padding: 10px;
-            box-shadow: 0 10px 28px rgba(0, 0, 0, 0.75);
+            width: min(300px, calc(100vw - 24px));
+            background: rgba(16, 8, 12, 0.92);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(239, 68, 68, 0.48);
+            border-radius: 15px;
+            padding: 11px;
+            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.72);
         }
 
         .ruler-panel.hidden { display: none; }
-        .ruler-select { width: 100%; background: #1a0b10; color: #f8fafc; border: 1px solid rgba(220, 38, 38, 0.5); border-radius: 7px; padding: 5px 8px; font-size: 12px; margin: 6px 0 8px; }
+        .ruler-select { width: 100%; background: #18090e; color: #f8fafc; border: 1px solid rgba(239, 68, 68, 0.45); border-radius: 8px; padding: 6px 8px; font-size: 12px; margin: 6px 0 8px; }
         .ruler-info { font-size: 11.5px; line-height: 1.45; color: #e2e8f0; margin-bottom: 8px; }
         .ruler-actions { display: flex; gap: 6px; }
-        .ruler-actions button { flex: 1; background: rgba(153, 27, 27, 0.45); border: 1px solid rgba(248, 113, 113, 0.5); color: #fff; border-radius: 7px; padding: 5px; font-size: 11px; font-weight: 700; cursor: pointer; }
+        .ruler-actions button { flex: 1; background: rgba(153, 27, 27, 0.4); border: 1px solid rgba(248, 113, 113, 0.45); color: #fff; border-radius: 8px; padding: 6px; font-size: 11px; font-weight: 700; cursor: pointer; }
 
+        /* Боковые панели ленты и настроек */
         .feed-panel, .side-menu {
             position: fixed;
-            top: 56px;
-            right: 10px;
-            width: min(325px, calc(100vw - 20px));
-            max-height: calc(100vh - 70px);
-            background: rgba(15, 7, 10, 0.96);
-            backdrop-filter: blur(10px);
-            border: 1px solid rgba(220, 38, 38, 0.5);
-            border-radius: 12px;
+            top: 58px;
+            right: 12px;
+            width: min(335px, calc(100vw - 24px));
+            max-height: calc(100vh - 74px);
+            background: rgba(16, 8, 12, 0.94);
+            backdrop-filter: blur(14px);
+            border: 1px solid rgba(239, 68, 68, 0.45);
+            border-radius: 15px;
             z-index: 1001;
-            padding: 12px;
+            padding: 13px;
             overflow-y: auto;
-            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.85);
+            box-shadow: 0 14px 36px rgba(0, 0, 0, 0.82);
             transition: transform 0.2s ease, opacity 0.2s ease;
         }
 
         .feed-panel.hidden, .side-menu.hidden { transform: translateX(120%); opacity: 0; pointer-events: none; }
-        .menu-title { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.6px; color: #fca5a5; margin-bottom: 7px; }
-        .feed-card { background: rgba(31, 11, 17, 0.92); border: 1px solid rgba(220, 38, 38, 0.25); border-radius: 8px; padding: 8px 10px; font-size: 12px; margin-bottom: 7px; }
+        .menu-title { font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.7px; color: #fca5a5; margin-bottom: 8px; }
+        .feed-card { background: rgba(34, 13, 19, 0.88); border: 1px solid rgba(239, 68, 68, 0.24); border-radius: 10px; padding: 8px 10px; font-size: 12px; margin-bottom: 7px; line-height: 1.38; }
         .feed-top { display: flex; justify-content: space-between; font-size: 10.5px; color: #f87171; font-weight: 700; margin-bottom: 3px; }
         .layer-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; margin-bottom: 10px; }
-        .layer-btn { background: rgba(28, 10, 15, 0.92); border: 1px solid rgba(248, 113, 113, 0.25); color: #f1f5f9; padding: 6px; border-radius: 8px; font-size: 11.5px; font-weight: 600; cursor: pointer; }
-        .layer-btn.active { background: rgba(185, 28, 28, 0.45); border-color: #ef4444; color: #fff; }
+        .layer-btn { background: rgba(28, 11, 16, 0.9); border: 1px solid rgba(248, 113, 113, 0.24); color: #f1f5f9; padding: 7px; border-radius: 9px; font-size: 11.5px; font-weight: 600; cursor: pointer; }
+        .layer-btn.active { background: rgba(185, 28, 28, 0.42); border-color: #ef4444; color: #fff; }
         .menu-row { display: flex; align-items: center; justify-content: space-between; padding: 8px 4px; margin-bottom: 10px; border-top: 1px solid rgba(248, 113, 113, 0.16); border-bottom: 1px solid rgba(248, 113, 113, 0.16); font-size: 12px; font-weight: 600; cursor: pointer; }
         .filter-btns { display: flex; gap: 6px; margin-bottom: 8px; }
-        .filter-btns button { flex: 1; background: rgba(153, 27, 27, 0.35); border: 1px solid rgba(239, 68, 68, 0.45); color: #fee2e2; padding: 5px; border-radius: 6px; font-size: 11px; font-weight: 600; cursor: pointer; }
-        .filter-item { display: flex; align-items: center; gap: 8px; padding: 5px; border-radius: 7px; font-size: 12px; cursor: pointer; }
-        .filter-item:hover { background: rgba(255, 255, 255, 0.06); }
+        .filter-btns button { flex: 1; background: rgba(153, 27, 27, 0.35); border: 1px solid rgba(239, 68, 68, 0.45); color: #fee2e2; padding: 6px; border-radius: 8px; font-size: 11px; font-weight: 700; cursor: pointer; }
+        .filter-item { display: flex; align-items: center; gap: 9px; padding: 5px 6px; border-radius: 8px; font-size: 12px; cursor: pointer; }
+        .filter-item:hover { background: rgba(255, 255, 255, 0.05); }
         .filter-item input, .menu-row input { accent-color: #dc2626; width: 14px; height: 14px; cursor: pointer; }
 
+        /* Новые иконки целей на карте */
         .marker-box { position: relative; display: flex; align-items: center; justify-content: center; }
-        .marker-ring { position: absolute; width: 36px; height: 36px; border-radius: 50%; border: 1.5px solid currentColor; opacity: 0; animation: pulseRing 2s infinite ease-out; pointer-events: none; }
-        .orbit-arc { position: absolute; width: 46px; height: 46px; border-radius: 50%; border: 2px dashed #fbbf24; animation: orbitSpin 2.4s linear infinite; pointer-events: none; }
+        .marker-ring { position: absolute; width: 38px; height: 38px; border-radius: 50%; border: 1.5px solid currentColor; opacity: 0; animation: pulseRing 2s infinite ease-out; pointer-events: none; }
+        .orbit-arc { position: absolute; width: 48px; height: 48px; border-radius: 50%; border: 2px dashed #fbbf24; animation: orbitSpin 2.3s linear infinite; pointer-events: none; }
 
-        @keyframes pulseRing { 0% { transform: scale(0.45); opacity: 0.85; } 100% { transform: scale(1.35); opacity: 0; } }
+        @keyframes pulseRing { 0% { transform: scale(0.45); opacity: 0.85; } 100% { transform: scale(1.38); opacity: 0; } }
         @keyframes orbitSpin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
 
-        .marker-tag { position: absolute; top: 30px; background: rgba(15, 7, 10, 0.94); border: 1px solid rgba(248, 113, 113, 0.45); color: #f8fafc; font-size: 10px; font-weight: 700; padding: 1px 6px; border-radius: 4px; white-space: nowrap; pointer-events: none; }
+        .marker-tag { position: absolute; top: 32px; background: rgba(14, 7, 10, 0.92); border: 1px solid rgba(248, 113, 113, 0.45); color: #f8fafc; font-size: 10px; font-weight: 700; padding: 2px 7px; border-radius: 6px; white-space: nowrap; pointer-events: none; box-shadow: 0 3px 10px rgba(0, 0, 0, 0.6); }
 
-        .leaflet-popup-content-wrapper { background: rgba(15, 7, 10, 0.96); color: #f8fafc; border: 1px solid rgba(220, 38, 38, 0.65); border-radius: 10px; }
-        .leaflet-popup-tip { background: rgba(15, 7, 10, 0.96); }
-        .popup-card { font-size: 12px; line-height: 1.45; min-width: 185px; }
+        .leaflet-popup-content-wrapper { background: rgba(16, 8, 12, 0.96); color: #f8fafc; border: 1px solid rgba(239, 68, 68, 0.6); border-radius: 12px; }
+        .leaflet-popup-tip { background: rgba(16, 8, 12, 0.96); }
+        .popup-card { font-size: 12px; line-height: 1.45; min-width: 190px; }
         .popup-title { font-size: 13.5px; font-weight: 800; color: #f87171; margin-bottom: 4px; }
     </style>
 </head>
@@ -241,15 +268,15 @@
     <div class="top-hud">
         <div class="radar-emblem" title="Пульс неба Запоріжжя">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
-                <circle cx="12" cy="12" r="9.5" stroke="#dc2626" stroke-width="1.6"/>
+                <circle cx="12" cy="12" r="9.5" stroke="#ef4444" stroke-width="1.6"/>
                 <circle cx="12" cy="12" r="5" stroke="#f87171" stroke-width="1.2" stroke-dasharray="2 2"/>
-                <line x1="12" y1="12" x2="18.5" y2="5.5" stroke="#fca5a5" stroke-width="1.8" stroke-linecap="round"/>
+                <line x1="12" y1="12" x2="18.5" y2="5.5" stroke="#fecaca" stroke-width="1.8" stroke-linecap="round"/>
                 <circle cx="12" cy="12" r="2" fill="#ef4444"/>
             </svg>
         </div>
         <div class="brand-wrap">
             <div class="brand-main">Пульс неба Запоріжжя</div>
-            <div class="brand-sub">Запорізька область</div>
+            <div class="brand-sub">Оперативна карта напрямків</div>
         </div>
         <div class="hud-sep"></div>
         <div class="hud-meta">
@@ -263,16 +290,16 @@
 
     <div class="top-actions">
         <button class="action-btn" id="rulerBtn" onclick="toggleRuler()"><span>Відстань</span></button>
-        <button class="action-btn" id="feedBtn" onclick="toggleFeed()"><span>Сповіщення</span><span id="feedCountBadge">0</span></button>
+        <button class="action-btn" id="feedBtn" onclick="toggleFeed()"><span>Сповіщення</span><span class="badge-num" id="feedCountBadge">0</span></button>
         <button class="menu-btn" onclick="toggleMenu()" aria-label="Меню"><span></span><span></span><span></span></button>
     </div>
 
     <div class="ruler-panel hidden" id="rulerPanel">
         <div class="menu-title">Вимірювання дистанції та підльоту</div>
         <select class="ruler-select" id="rulerSpeedSelect" onchange="updateRulerStats()">
+            <option value="550">Реактивний БПЛА (~550 км/год)</option>
             <option value="800">КАБ (~800 км/год)</option>
             <option value="180">Шахед (~180 км/год)</option>
-            <option value="550">Реактивний БПЛА (~550 км/год)</option>
             <option value="110">Ланцет / Розвідник (~110 км/год)</option>
             <option value="1100">Су-34 / Авіація (~1100 км/год)</option>
         </select>
@@ -300,7 +327,7 @@
     </div>
 
     <div class="feed-panel hidden" id="feedPanel">
-        <div class="menu-title">Останні повідомлення (до 10 хв)</div>
+        <div class="menu-title">Сповіщення (останні 10 хв)</div>
         <div id="feedList"><div class="air-item-sub">Повідомлень поки немає</div></div>
     </div>
 
@@ -333,26 +360,63 @@
         const FEED_TTL_SEC = 600;
         const MAX_FEED_VIEW = 100;
 
+        // Новые чёткие векторные иконки целей
         const THREATS = {
-            shahed: { name: "Шахед", color: "#ea580c", svg: `<svg width="24" height="24" viewBox="0 0 24 24"><polygon points="12,2 22,19 12,15 2,19" fill="#ea580c" stroke="#fff" stroke-width="1.2"/><line x1="12" y1="7" x2="12" y2="15" stroke="#fde047" stroke-width="1.2"/></svg>` },
-            unknown_uav: { name: "Невідомий БПЛА", color: "#ca8a04", svg: `<svg width="24" height="24" viewBox="0 0 24 24"><polygon points="12,3 20,18 12,14 4,18" fill="#ca8a04" stroke="#fff" stroke-width="1.2"/><circle cx="12" cy="11" r="2.2" fill="#fff"/></svg>` },
-            jet_uav: { name: "Реактивний БПЛА", color: "#ef4444", svg: `<svg width="26" height="26" viewBox="0 0 24 24"><polygon points="12,1 21,20 12,15 3,20" fill="#ef4444" stroke="#fff" stroke-width="1.3"/><line x1="12" y1="4" x2="12" y2="16" stroke="#fde047" stroke-width="1.8"/></svg>` },
-            banderol: { name: "Бандероль", color: "#d97706", svg: `<svg width="24" height="24" viewBox="0 0 24 24"><rect x="7" y="4" width="10" height="16" rx="1.5" fill="#d97706" stroke="#fff" stroke-width="1.2"/><line x1="7" y1="12" x2="17" y2="12" stroke="#fff" stroke-width="1.2"/></svg>` },
-            recon_uav: { name: "Розвідувальний БПЛА", color: "#0284c7", svg: `<svg width="24" height="24" viewBox="0 0 24 24"><polygon points="12,2 15,10 22,12 15,14 12,22 9,14 2,12 9,10" fill="#0284c7" stroke="#fff" stroke-width="1.1"/></svg>` },
-            fpv: { name: "FPV", color: "#e11d48", svg: `<svg width="24" height="24" viewBox="0 0 24 24"><circle cx="6" cy="6" r="2.4" fill="#e11d48" stroke="#fff" stroke-width="1"/><circle cx="18" cy="6" r="2.4" fill="#e11d48" stroke="#fff" stroke-width="1"/><circle cx="6" cy="18" r="2.4" fill="#e11d48" stroke="#fff" stroke-width="1"/><circle cx="18" cy="18" r="2.4" fill="#e11d48" stroke="#fff" stroke-width="1"/><rect x="9.5" y="9.5" width="5" height="5" fill="#fff" stroke="#e11d48" stroke-width="1.2"/></svg>` },
-            molniya: { name: "Молнія", color: "#eab308", svg: `<svg width="24" height="24" viewBox="0 0 24 24"><polygon points="14,2 5,13 11,13 10,22 19,11 13,11" fill="#eab308" stroke="#fff" stroke-width="1.1"/></svg>` },
-            lancet: { name: "Ланцет", color: "#f97316", svg: `<svg width="24" height="24" viewBox="0 0 24 24"><polygon points="12,2 15,10 21,12 15,14 12,22 9,14 3,12 9,10" fill="#f97316" stroke="#fff" stroke-width="1.1"/></svg>` },
-            kab: { name: "КАБ", color: "#dc2626", svg: `<svg width="24" height="24" viewBox="0 0 24 24"><path d="M12,2 C15,7 15,13 14,18 L17,21 L7,21 L10,18 C9,13 9,7 12,2 Z" fill="#dc2626" stroke="#fff" stroke-width="1.2"/></svg>` },
-            su34: { name: "Су-34", color: "#9333ea", svg: `<svg width="26" height="26" viewBox="0 0 24 24"><polygon points="12,2 14,9 22,14 14,15 14,20 17,22 7,22 10,20 10,15 2,14 10,9" fill="#9333ea" stroke="#fff" stroke-width="1.2"/><line x1="12" y1="5" x2="12" y2="18" stroke="#f3e8ff" stroke-width="1.2"/></svg>` },
-            su35: { name: "Су-35", color: "#a855f7", svg: `<svg width="26" height="26" viewBox="0 0 24 24"><polygon points="12,1 14,9 22,15 14,15 14,20 18,22 6,22 10,20 10,15 2,15 10,9" fill="#a855f7" stroke="#fff" stroke-width="1.2"/></svg>` },
-            su30: { name: "Су-30", color: "#c026d3", svg: `<svg width="26" height="26" viewBox="0 0 24 24"><polygon points="12,2 14,8 21,14 14,14 14,19 17,22 7,22 10,19 10,14 3,14 10,8" fill="#c026d3" stroke="#fff" stroke-width="1.2"/></svg>` },
-            su57: { name: "Су-57", color: "#db2777", svg: `<svg width="26" height="26" viewBox="0 0 24 24"><polygon points="12,1 21,15 14,16 16,22 8,22 10,16 3,15" fill="#db2777" stroke="#fff" stroke-width="1.2"/></svg>` },
-            unknown_aircraft: { name: "Невідомий борт", color: "#6366f1", svg: `<svg width="24" height="24" viewBox="0 0 24 24"><polygon points="12,2 15,9 21,13 15,15 15,20 9,20 9,15 3,13 9,9" fill="#6366f1" stroke="#fff" stroke-width="1.1"/></svg>` },
-            cruise_missile: { name: "Крилата ракета", color: "#e11d48", svg: `<svg width="26" height="26" viewBox="0 0 24 24"><polygon points="12,1 14,7 20,11 14,13 14,20 17,22 7,22 10,20 10,13 4,11 10,7" fill="#e11d48" stroke="#fff" stroke-width="1.2"/></svg>` },
-            ballistic: { name: "Балістика", color: "#b91c1c", svg: `<svg width="26" height="26" viewBox="0 0 24 24"><polygon points="12,1 15,9 15,21 9,21 9,9" fill="#b91c1c" stroke="#fde047" stroke-width="1.3"/></svg>` },
-            mlrs: { name: "РСЗВ", color: "#f43f5e", svg: `<svg width="24" height="24" viewBox="0 0 24 24"><line x1="5" y1="19" x2="19" y2="5" stroke="#f43f5e" stroke-width="2.5"/><line x1="9" y1="21" x2="21" y2="9" stroke="#fb7185" stroke-width="2"/><line x1="3" y1="15" x2="15" y2="3" stroke="#fb7185" stroke-width="2"/></svg>` },
-            artillery: { name: "Арта", color: "#fb7185", svg: `<svg width="24" height="24" viewBox="0 0 24 24"><circle cx="12" cy="12" r="7" fill="#fb7185" stroke="#fff" stroke-width="1.2"/><circle cx="12" cy="12" r="2" fill="#fff"/></svg>` },
-            target: { name: "Ціль", color: "#ef4444", svg: `<svg width="24" height="24" viewBox="0 0 24 24"><circle cx="12" cy="12" r="7" fill="none" stroke="#f87171" stroke-width="2"/><line x1="12" y1="2" x2="12" y2="22" stroke="#f87171" stroke-width="1.5"/><line x1="2" y1="12" x2="22" y2="12" stroke="#f87171" stroke-width="1.5"/></svg>` }
+            jet_uav: {
+                name: "Реактивний БПЛА",
+                color: "#ff2a4b",
+                svg: `<svg width="28" height="28" viewBox="0 0 28 28"><circle cx="14" cy="14" r="12" fill="rgba(255,42,75,0.22)" stroke="#ff2a4b" stroke-width="1.5"/><polygon points="14,4 22,22 14,17 6,22" fill="#ff2a4b" stroke="#ffffff" stroke-width="1.3"/><line x1="14" y1="6" x2="14" y2="17" stroke="#fde047" stroke-width="1.8"/></svg>`
+            },
+            shahed: {
+                name: "Шахед",
+                color: "#f97316",
+                svg: `<svg width="26" height="26" viewBox="0 0 26 26"><circle cx="13" cy="13" r="11" fill="rgba(249,115,22,0.2)" stroke="#f97316" stroke-width="1.4"/><polygon points="13,4 23,20 13,16 3,20" fill="#f97316" stroke="#ffffff" stroke-width="1.2"/></svg>`
+            },
+            unknown_uav: {
+                name: "Невідомий БПЛА",
+                color: "#eab308",
+                svg: `<svg width="26" height="26" viewBox="0 0 26 26"><circle cx="13" cy="13" r="11" fill="rgba(234,179,8,0.2)" stroke="#eab308" stroke-width="1.4"/><polygon points="13,5 21,19 13,15 5,19" fill="#eab308" stroke="#ffffff" stroke-width="1.2"/></svg>`
+            },
+            banderol: {
+                name: "Бандероль",
+                color: "#d97706",
+                svg: `<svg width="26" height="26" viewBox="0 0 26 26"><circle cx="13" cy="13" r="11" fill="rgba(217,119,6,0.2)" stroke="#d97706" stroke-width="1.4"/><rect x="8" y="6" width="10" height="14" rx="2" fill="#d97706" stroke="#ffffff" stroke-width="1.2"/></svg>`
+            },
+            recon_uav: {
+                name: "Розвідувальний БПЛА",
+                color: "#0ea5e9",
+                svg: `<svg width="26" height="26" viewBox="0 0 26 26"><circle cx="13" cy="13" r="11" fill="rgba(14,165,233,0.2)" stroke="#0ea5e9" stroke-width="1.4"/><polygon points="13,4 16,11 23,13 16,15 13,22 10,15 3,13 10,11" fill="#0ea5e9" stroke="#ffffff" stroke-width="1.1"/></svg>`
+            },
+            fpv: {
+                name: "FPV",
+                color: "#e11d48",
+                svg: `<svg width="26" height="26" viewBox="0 0 26 26"><rect x="4" y="4" width="18" height="18" rx="6" fill="rgba(225,29,72,0.2)" stroke="#e11d48" stroke-width="1.4"/><circle cx="8" cy="8" r="2.2" fill="#fb7185"/><circle cx="18" cy="8" r="2.2" fill="#fb7185"/><circle cx="8" cy="18" r="2.2" fill="#fb7185"/><circle cx="18" cy="18" r="2.2" fill="#fb7185"/><circle cx="13" cy="13" r="2.8" fill="#ffffff"/></svg>`
+            },
+            molniya: {
+                name: "Молнія",
+                color: "#facc15",
+                svg: `<svg width="26" height="26" viewBox="0 0 26 26"><circle cx="13" cy="13" r="11" fill="rgba(250,204,21,0.2)" stroke="#facc15" stroke-width="1.4"/><polygon points="15,3 6,14 12,14 11,23 20,12 14,12" fill="#facc15" stroke="#ffffff" stroke-width="1.1"/></svg>`
+            },
+            lancet: {
+                name: "Ланцет",
+                color: "#fb923c",
+                svg: `<svg width="26" height="26" viewBox="0 0 26 26"><circle cx="13" cy="13" r="11" fill="rgba(251,146,60,0.2)" stroke="#fb923c" stroke-width="1.4"/><polygon points="13,3 17,13 13,23 9,13" fill="#fb923c" stroke="#ffffff" stroke-width="1.2"/></svg>`
+            },
+            kab: {
+                name: "КАБ",
+                color: "#ef4444",
+                svg: `<svg width="26" height="26" viewBox="0 0 26 26"><circle cx="13" cy="13" r="11" fill="rgba(239,68,68,0.22)" stroke="#ef4444" stroke-width="1.4"/><path d="M13,3 C16,8 16,14 15,19 L18,22 L8,22 L11,19 C10,14 10,8 13,3 Z" fill="#ef4444" stroke="#ffffff" stroke-width="1.2"/></svg>`
+            },
+            su34: { name: "Су-34", color: "#a855f7", svg: `<svg width="28" height="28" viewBox="0 0 28 28"><circle cx="14" cy="14" r="12" fill="rgba(168,85,247,0.22)" stroke="#a855f7" stroke-width="1.4"/><polygon points="14,3 16,11 25,16 16,17 16,22 19,24 9,24 12,22 12,17 3,16 12,11" fill="#a855f7" stroke="#ffffff" stroke-width="1.2"/></svg>` },
+            su35: { name: "Су-35", color: "#c084fc", svg: `<svg width="28" height="28" viewBox="0 0 28 28"><circle cx="14" cy="14" r="12" fill="rgba(192,132,252,0.22)" stroke="#c084fc" stroke-width="1.4"/><polygon points="14,3 16,11 25,16 16,17 16,22 19,24 9,24 12,22 12,17 3,16 12,11" fill="#c084fc" stroke="#ffffff" stroke-width="1.2"/></svg>` },
+            su30: { name: "Су-30", color: "#d946ef", svg: `<svg width="28" height="28" viewBox="0 0 28 28"><circle cx="14" cy="14" r="12" fill="rgba(217,70,239,0.22)" stroke="#d946ef" stroke-width="1.4"/><polygon points="14,3 16,11 25,16 16,17 16,22 19,24 9,24 12,22 12,17 3,16 12,11" fill="#d946ef" stroke="#ffffff" stroke-width="1.2"/></svg>` },
+            su57: { name: "Су-57", color: "#ec4899", svg: `<svg width="28" height="28" viewBox="0 0 28 28"><circle cx="14" cy="14" r="12" fill="rgba(236,72,153,0.22)" stroke="#ec4899" stroke-width="1.4"/><polygon points="14,3 24,17 16,18 18,24 10,24 12,18 4,17" fill="#ec4899" stroke="#ffffff" stroke-width="1.2"/></svg>` },
+            unknown_aircraft: { name: "Невідомий борт", color: "#818cf8", svg: `<svg width="26" height="26" viewBox="0 0 26 26"><circle cx="13" cy="13" r="11" fill="rgba(129,140,248,0.22)" stroke="#818cf8" stroke-width="1.4"/><polygon points="13,4 15,10 22,14 15,16 15,21 11,21 11,16 4,14 11,10" fill="#818cf8" stroke="#ffffff" stroke-width="1.1"/></svg>` },
+            cruise_missile: { name: "Крилата ракета", color: "#f43f5e", svg: `<svg width="28" height="28" viewBox="0 0 28 28"><circle cx="14" cy="14" r="12" fill="rgba(244,63,94,0.22)" stroke="#f43f5e" stroke-width="1.4"/><polygon points="14,3 16,9 23,13 16,15 16,22 19,24 9,24 12,22 12,15 5,13 12,9" fill="#f43f5e" stroke="#ffffff" stroke-width="1.2"/></svg>` },
+            ballistic: { name: "Балістика", color: "#dc2626", svg: `<svg width="28" height="28" viewBox="0 0 28 28"><circle cx="14" cy="14" r="12" fill="rgba(220,38,38,0.25)" stroke="#dc2626" stroke-width="1.5"/><polygon points="14,3 17,11 17,23 11,23 11,11" fill="#dc2626" stroke="#fde047" stroke-width="1.3"/></svg>` },
+            mlrs: { name: "РСЗВ", color: "#fb7185", svg: `<svg width="26" height="26" viewBox="0 0 26 26"><circle cx="13" cy="13" r="11" fill="rgba(251,113,133,0.2)" stroke="#fb7185" stroke-width="1.4"/><line x1="7" y1="19" x2="19" y2="7" stroke="#fb7185" stroke-width="2.5"/><line x1="11" y1="21" x2="21" y2="11" stroke="#fecdd3" stroke-width="1.8"/></svg>` },
+            artillery: { name: "Арта", color: "#fda4af", svg: `<svg width="26" height="26" viewBox="0 0 26 26"><circle cx="13" cy="13" r="11" fill="rgba(253,164,175,0.2)" stroke="#fda4af" stroke-width="1.4"/><circle cx="13" cy="13" r="6" fill="#fda4af" stroke="#ffffff" stroke-width="1.2"/><circle cx="13" cy="13" r="2" fill="#090608"/></svg>` },
+            target: { name: "Ціль", color: "#ef4444", svg: `<svg width="26" height="26" viewBox="0 0 26 26"><circle cx="13" cy="13" r="11" fill="rgba(239,68,68,0.2)" stroke="#ef4444" stroke-width="1.4"/><circle cx="13" cy="13" r="5" fill="none" stroke="#ffffff" stroke-width="1.5"/><circle cx="13" cy="13" r="2" fill="#ef4444"/></svg>` }
         };
 
         const activeFilters = {};
@@ -416,8 +480,8 @@
 
         function applyLayerStyle(name) {
             const pane = map.getPane('tilePane');
-            if (name === 'satellite') pane.style.filter = 'brightness(0.75) contrast(1.14) saturate(0.84)';
-            else if (name === 'radar') pane.style.filter = 'invert(100%) hue-rotate(180deg) brightness(0.85) contrast(1.15)';
+            if (name === 'satellite') pane.style.filter = 'brightness(0.74) contrast(1.14) saturate(0.82)';
+            else if (name === 'radar') pane.style.filter = 'invert(100%) hue-rotate(180deg) brightness(0.84) contrast(1.16)';
             else pane.style.filter = 'brightness(0.9) contrast(1.06)';
         }
         applyLayerStyle(currentLayerKey);
@@ -436,7 +500,7 @@
             setLayer(layerOrder[idx]);
         }
 
-        // Деталізованіший контур ТОТ по Запорізькій, Херсонській областям, Криму та півдню (як на орієнтирі)
+        // Уточнённый контур ТОТ (Запорожская, Херсонская области, Крым и юг)
         const totCoords = [
             [47.552, 35.168], [47.547, 35.245], [47.549, 35.331], [47.539, 35.392],
             [47.524, 35.588], [47.482, 35.720], [47.445, 35.839], [47.469, 36.021],
@@ -483,7 +547,7 @@
 
         function updateRulerStats() {
             const infoEl = document.getElementById('rulerInfo');
-            const speed = Number(document.getElementById('rulerSpeedSelect').value || 800);
+            const speed = Number(document.getElementById('rulerSpeedSelect').value || 550);
             if (rulerPoints.length === 0) { infoEl.innerHTML = 'Клікніть по карті: 1-ша точка (звідки) → 2-га точка (куди).'; return; }
             if (rulerPoints.length === 1) { infoEl.innerHTML = `Точка А задана (${rulerPoints[0].lat.toFixed(3)}, ${rulerPoints[0].lng.toFixed(3)}). Клікніть точку Б.`; return; }
             const dist = calcDistanceKm(rulerPoints[0].lat, rulerPoints[0].lng, rulerPoints[1].lat, rulerPoints[1].lng);
