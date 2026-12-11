@@ -4,8 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>ОЧІ ВСЮДИ · Радар Запоріжжя та області</title>
-<link rel="stylesheet" href="https://unpkg.com" />
-<script src="https://unpkg.com"></script>
+<link rel="stylesheet" href="https://cloudflare.com" />
+<script src="https://cloudflare.com"></script>
 <style>
   * {
     box-sizing: border-box;
@@ -30,7 +30,7 @@
   }
 
   .leaflet-tile-pane {
-    filter: brightness(0.86) contrast(1.18) saturate(0.85);
+    filter: brightness(0.88) contrast(1.15) saturate(0.85);
   }
 
   .top-bar {
@@ -395,8 +395,8 @@
 const ZP_CENTER = [47.62, 35.45];
 const ZP_CITY = [47.8388, 35.1396];
 const ZP_BOUNDS = L.latLngBounds(
-  [46.05, 34.05],
-  [48.25, 37.35]
+  L.latLng(46.05, 34.05),
+  L.latLng(48.25, 37.35)
 );
 
 const map = L.map('map', {
@@ -407,7 +407,8 @@ const map = L.map('map', {
   maxBoundsViscosity: 1.0
 }).setView(ZP_CENTER, 9);
 
-L.tileLayer('https://{s}about:sanitized{z}/{x}/{y}{r}.png', {
+const tileHost = 'https://cartocdn.com';
+L.tileLayer('https://{s}.' + tileHost + '/dark_all/{z}/{x}/{y}{r}.png', {
   attribution: '&copy; OpenStreetMap &copy; CARTO',
   subdomains: 'abcd'
 }).addTo(map);
@@ -415,7 +416,7 @@ L.tileLayer('https://{s}about:sanitized{z}/{x}/{y}{r}.png', {
 L.control.zoom({ position: 'bottomright' }).addTo(map);
 
 // Радарные кольца вокруг г. Запорожье
-[10000, 20000, 35000, 50000].forEach(radius => {
+[10000, 20000, 35000, 50000].forEach(function(radius) {
   L.circle(ZP_CITY, {
     radius: radius,
     color: '#38bdf8',
@@ -428,12 +429,9 @@ L.control.zoom({ position: 'bottomright' }).addTo(map);
 
 // Контур Запорожской области
 const zpRegionPolygon = [
-  [48.10, 35.05], [48.15, 35.80], [47.85, 36.65], [47.45, 37.10],
-  [46.70, 36.85], [46.30, 35.30], [46.60, 34.50], [47.45, 34.35],
-  [47.80, 34.80]
-];
-
-const regionLayer = L.polygon(zpRegionPolygon, {
-  color: '#38bdf8',
-  weight: 1.5,
-  opacity: 0.35,
+  L.latLng(48.10, 35.05),
+  L.latLng(48.15, 35.80),
+  L.latLng(47.85, 36.65),
+  L.latLng(47.45, 37.10),
+  L.latLng(46.70, 36.85),
+  L.latLng(46.30, 35.30),
