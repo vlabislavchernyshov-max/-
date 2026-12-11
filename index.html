@@ -33,7 +33,6 @@
     filter: brightness(0.86) contrast(1.18) saturate(0.85);
   }
 
-  /* Верхняя панель статуса */
   .top-bar {
     position: absolute;
     top: 14px;
@@ -124,7 +123,6 @@
     color: #fda4af;
   }
 
-  /* Индикатор тревоги в Запорожье */
   .alert-banner {
     position: absolute;
     top: 74px;
@@ -142,7 +140,6 @@
     animation: pulse 1.5s infinite;
   }
 
-  /* Правая лента событий */
   .sidebar {
     width: 360px;
     height: 100%;
@@ -267,7 +264,6 @@
     border-color: #38bdf8;
   }
 
-  /* Маркеры целей */
   .target-marker {
     display: flex;
     flex-direction: column;
@@ -342,24 +338,22 @@
 
   <div class="alert-banner" id="alertBanner">🚨 ПОВІТРЯНА ТРИВОГА · ЗАПОРІЗЬКА ОБЛАСТЬ</div>
 
-  <!-- Верхняя панель -->
   <div class="top-bar">
     <div class="brand">
       <div class="radar-dot offline" id="connDot"></div>
       <div>
         <div class="brand-title">ОЧІ ВСЮДИ · ЗАПОРІЖЖЯ</div>
-        <div class="brand-sub" id="connStatus">Очікування підключення до parser.py...</div>
+        <div class="brand-sub" id="connStatus">Підключення до radar_bot.py...</div>
       </div>
     </div>
     <div class="controls-top">
       <button class="btn active" id="soundBtn">🔊 Звук: УВІМК</button>
       <button class="btn" id="centerZpBtn">🎯 Центр ЗП</button>
-      <button class="btn danger" id="demoBtn">⚡ Тест (авто-пошук сіл)</button>
+      <button class="btn danger" id="demoBtn">⚡ Тест ефіру</button>
       <button class="btn" id="clearBtn">Очистити</button>
     </div>
   </div>
 
-  <!-- Легенда -->
   <div class="legend">
     <div class="legend-item"><span class="dot" style="background:#facc15"></span> БпЛА</div>
     <div class="legend-item"><span class="dot" style="background:#fb923c"></span> КАБ / Реактивний</div>
@@ -367,7 +361,6 @@
     <div class="legend-item"><span class="dot" style="background:#ef4444"></span> Лінія фронту ЗП</div>
   </div>
 
-  <!-- Правая лента -->
   <div class="sidebar">
     <div class="sidebar-header">
       <h2>Ефір Запоріжжя</h2>
@@ -388,22 +381,22 @@
     <div class="feed" id="feedList">
       <div class="feed-item">
         <div class="feed-meta"><span>Система ЗП</span><span>Готово</span></div>
-        Карту зафіксовано на <b>Запоріжжі та Запорізькій області</b>. Введіть будь-яке село області знизу (напр.: <i>«БпЛА повз Лукашеве на Сонячне»</i>), і парсер сам знайде його на карті.
+        Карту зафіксовано на <b>Запоріжжі та Запорізькій області</b>. Натисніть <b>«Тест ефіру»</b> або запустіть <b>radar_bot.py</b>.
       </div>
     </div>
 
     <div class="manual-input">
-      <input type="text" id="testMsgInput" placeholder="Введіть повідомлення з назвою будь-якого села ЗП...">
+      <input type="text" id="testMsgInput" placeholder="Напр.: БпЛА повз Лукашеве на Сонячне">
       <button class="btn" id="sendTestBtn">Пуск</button>
     </div>
   </div>
 
 <script>
-// Центр — Запорожье, границы — строго Запорожская область
 const ZP_CENTER = [47.62, 35.45];
+const ZP_CITY = [47.8388, 35.1396];
 const ZP_BOUNDS = L.latLngBounds(
-  [46.05, 34.05], // Юго-запад области
-  [48.25, 37.35]  // Северо-восток области
+  [46.05, 34.05],
+  [48.25, 37.35]
 );
 
 const map = L.map('map', {
@@ -421,8 +414,7 @@ L.tileLayer('https://{s}about:sanitized{z}/{x}/{y}{r}.png', {
 
 L.control.zoom({ position: 'bottomright' }).addTo(map);
 
-// Радарные кольца вокруг г. Запорожье (10 км, 20 км, 35 км, 50 км)
-const ZP_CITY = [47.8388, 35.1396];
+// Радарные кольца вокруг г. Запорожье
 [10000, 20000, 35000, 50000].forEach(radius => {
   L.circle(ZP_CITY, {
     radius: radius,
@@ -431,3 +423,17 @@ const ZP_CITY = [47.8388, 35.1396];
     opacity: 0.24,
     fill: false,
     dashArray: '4, 6'
+  }).addTo(map);
+});
+
+// Контур Запорожской области
+const zpRegionPolygon = [
+  [48.10, 35.05], [48.15, 35.80], [47.85, 36.65], [47.45, 37.10],
+  [46.70, 36.85], [46.30, 35.30], [46.60, 34.50], [47.45, 34.35],
+  [47.80, 34.80]
+];
+
+const regionLayer = L.polygon(zpRegionPolygon, {
+  color: '#38bdf8',
+  weight: 1.5,
+  opacity: 0.35,
